@@ -19,8 +19,10 @@ const appConfig = JSON.parse(readFileSync('app.json', 'utf8')).expo;
 const buildNumber =
   appConfig.ios?.buildNumber ??
   (appConfig.android?.versionCode != null ? String(appConfig.android.versionCode) : '0');
-writeFileSync('dist/version.json', JSON.stringify({ build: buildNumber }));
-console.log('Wrote dist/version.json — build', buildNumber);
+// `version` lets scripts/release-check.mjs tell a new release from a redeploy;
+// the app's stale-bundle guard only reads `build`.
+writeFileSync('dist/version.json', JSON.stringify({ build: buildNumber, version: appConfig.version }));
+console.log('Wrote dist/version.json — build', buildNumber, 'version', appConfig.version);
 
 const head = `
     <link rel="apple-touch-icon" href="${BASE}/apple-touch-icon.png" />

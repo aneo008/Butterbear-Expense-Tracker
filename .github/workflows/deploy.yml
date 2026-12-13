@@ -43,6 +43,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Release check
+        run: npm run release-check
+
       - name: Embed roadmap (in-app dev reader)
         run: node scripts/gen-roadmap.mjs
 
