@@ -9,6 +9,7 @@ import {
   Animated,
   useWindowDimensions,
   FlatList,
+  ViewStyle,
 } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useRouter } from 'expo-router';
@@ -654,8 +655,9 @@ const styles = StyleSheet.create({
 
   // Mascot
   mascotWrap:     { alignItems: 'center' },
-  // Long-press to pet must not start a text selection on web.
-  mascotPlayPress: { userSelect: 'none' },
+  // Long-press to pet must not start a text selection on web. react-native-web
+  // honours userSelect on Views, but RN's ViewStyle type doesn't declare it.
+  mascotPlayPress: { userSelect: 'none' } as ViewStyle,
   mascotPressed:  { opacity: 0.9 },
   podium:        { marginTop: -6 },
 
