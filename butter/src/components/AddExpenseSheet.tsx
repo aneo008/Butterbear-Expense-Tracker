@@ -17,26 +17,7 @@ import { useExpenseStore } from '../store/useExpenseStore';
 import { CATEGORY_ICON_CHOICES, CATEGORY_COLOR_CHOICES } from '../constants/categories';
 import { todayISO } from '../lib/date';
 import DateField from './DateField';
-
-type Op = '+' | '−' | '×' | '÷';
-
-// Round to cents, dodging float artefacts (e.g. 0.1 + 0.2).
-const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
-
-function applyOp(a: number, op: Op, b: number): number {
-  switch (op) {
-    case '+': return a + b;
-    case '−': return a - b;
-    case '×': return a * b;
-    case '÷': return b === 0 ? NaN : a / b;
-  }
-}
-
-// Clean display string: drop trailing zeros, max 2 dp.
-function fmt(n: number): string {
-  if (!isFinite(n)) return '0';
-  return Number.isInteger(n) ? String(n) : String(parseFloat(n.toFixed(2)));
-}
+import { Op, round2, applyOp, fmt } from '../lib/calc';
 
 // One keypad button. Variants tint operators / the = key; `active` highlights the
 // pending operator. Haptics live in the press handlers, so this stays presentational.
