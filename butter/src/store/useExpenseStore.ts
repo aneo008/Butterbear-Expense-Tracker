@@ -26,6 +26,8 @@ import {
   replaceAllData,
   getMeta,
   setMeta,
+  getAllMeta,
+  replaceAllMeta,
   getIncome,
   setIncome as setIncomeQuery,
   getAllocations,
@@ -55,8 +57,22 @@ import {
 } from '../db/queries';
 import { DevPatch, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow } from '../db/types';
 import { serializeBackup, parseBackup } from '../lib/backup';
+import { packDevBackup, unpackDevBackup } from '../lib/devSandbox';
 
 const DEV_BACKUP_KEY = 'dev_backup';
+
+// Put back what enterDevSandbox saved: data always; settings when the restore
+// point has them (a v1.7.3 one doesn't — then only the sandbox key is cleared).
+// Returns false when there was nothing to restore.
+function restoreDevBackup(): boolean {
+  const raw = getMeta(DEV_BACKUP_KEY);
+  if (!raw) return false;
+  const { data, meta } = unpackDevBackup(raw);
+  replaceAllData(parseBackup(data));
+  if (meta) replaceAllMeta(meta); // also drops DEV_BACKUP_KEY (it was never in `meta`)
+  else setMeta(DEV_BACKUP_KEY, '');
+  return true;
+}
 import { todayISO } from '../lib/date';
 import { Slot, EquippedMap } from '../constants/storeItems';
 import { dailyCap } from '../lib/streak';
@@ -393,30 +409,23 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
     get().loadData();
   },
 
-  // Dev sandbox: snapshot real data on enter, restore it on exit, so nothing done
-  // in dev mode persists. The backup lives in app_meta so it survives a crash.
+  // Dev sandbox: snapshot real data AND settings on enter, restore both on exit, so
+  // nothing done in dev mode persists. The restore point lives in app_meta so it
+  // survives a crash (v1.8.0: it now carries settings too — see lib/devSandbox).
   enterDevSandbox: () => {
     if (!getMeta(DEV_BACKUP_KEY)) {
-      setMeta(DEV_BACKUP_KEY, serializeBackup(getSnapshot()));
+      const { [DEV_BACKUP_KEY]: _ignored, ...meta } = getAllMeta();
+      setMeta(DEV_BACKUP_KEY, packDevBackup(serializeBackup(getSnapshot()), meta));
     }
     set({ devActive: true });
   },
   leaveDevSandbox: () => {
-    const backup = getMeta(DEV_BACKUP_KEY);
-    if (backup) {
-      replaceAllData(parseBackup(backup));
-      setMeta(DEV_BACKUP_KEY, '');
-      get().loadData();
-    }
+    if (restoreDevBackup()) get().loadData();
     set({ devActive: false });
   },
   // Cold-start safety: if a sandbox backup is left over (app closed mid-session),
   // restore real data so dev changes can never leak out. Caller refreshes after.
   recoverDevOrphan: () => {
-    const backup = getMeta(DEV_BACKUP_KEY);
-    if (backup) {
-      replaceAllData(parseBackup(backup));
-      setMeta(DEV_BACKUP_KEY, '');
-    }
+    restoreDevBackup();
   },
 }));

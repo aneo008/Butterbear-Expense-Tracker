@@ -797,6 +797,24 @@ export function setMeta(key: string, value: string): void {
   );
 }
 
+/** Every settings flag, as a plain object. */
+export function getAllMeta(): Record<string, string> {
+  const db = getDb();
+  const rows = db.getAllSync<{ key: string; value: string }>('SELECT key, value FROM app_meta');
+  return Object.fromEntries(rows.map(r => [r.key, r.value]));
+}
+
+/** Replace ALL settings flags with exactly these (keys not listed are removed). */
+export function replaceAllMeta(meta: Record<string, string>): void {
+  const db = getDb();
+  db.withTransactionSync(() => {
+    db.runSync('DELETE FROM app_meta');
+    for (const [key, value] of Object.entries(meta)) {
+      db.runSync('INSERT INTO app_meta (key, value) VALUES (?, ?)', [key, value]);
+    }
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Dev tools (developer panel) — direct state mutation for testing.
 // ---------------------------------------------------------------------------

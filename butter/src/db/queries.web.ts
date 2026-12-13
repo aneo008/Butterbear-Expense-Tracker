@@ -864,6 +864,18 @@ export function setMeta(key: string, value: string): void {
   persist();
 }
 
+/** Every settings flag, as a plain copy. */
+export function getAllMeta(): Record<string, string> {
+  return { ...db.app_meta };
+}
+
+/** Replace ALL settings flags with exactly these (keys not listed are removed). */
+export function replaceAllMeta(meta: Record<string, string>): void {
+  resync();
+  db.app_meta = { ...meta };
+  persist();
+}
+
 // ---------------------------------------------------------------------------
 // Dev tools (developer panel) — direct state mutation for testing.
 // ---------------------------------------------------------------------------
