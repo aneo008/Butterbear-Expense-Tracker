@@ -3,7 +3,8 @@
 What is next, in what order, and why. Everything that has already shipped lives in
 [`CHANGELOG.md`](CHANGELOG.md); the original product brief is [`SPEC.md`](SPEC.md).
 
-**Current:** `v1.7.3` (build 30), released 2026-08-30. Phases 1–3 and 5–7 are complete.
+**Current:** `v1.8.0` (build 31), released 2026-12-13. Phases 1–3 and 5–7 are complete; Phase 8's
+**Now** list shipped in `v1.8.0`.
 Phase 4 is complete except the story panels (Pass F).
 
 Repo: `github.com/aneo008/Butterbear-Expense-Tracker` · Live (web): `aneo008.github.io/Butterbear-Expense-Tracker`
@@ -47,38 +48,27 @@ What changes as a result:
 - ✅ **Phase 5** — Budget & Money (`v1.5.0`–`v1.5.10`)
 - ✅ **Phase 6** — Analytics & income UX (`v1.6.0`–`v1.6.5`)
 - ✅ **Phase 7** — Due-date visibility, onboarding & interactive rewards (`v1.7.0`–`v1.7.3`)
-- ⬜ **Phase 8 (proposed)** — Trust & durability, web-first — the **Now** and **Next** lists below
+- ◑ **Phase 8** — Trust & durability, web-first: **Now** shipped (`v1.8.0`); **Next** (items 7–9) open
 - ⏸ **Parked** — native build, phone notifications, content & economy backlog
 
 ---
 
-## Now — trust *(proposed Phase 8, `v1.8`)*
+## Now — trust *(Phase 8 — ✅ shipped in `v1.8.0`, 2026-12-13)*
 
-Small items, each shippable on its own. Goal: the app never loses data silently, and a broken
-build is caught before it deploys.
+Goal: the app never loses data silently, and a broken build is caught before it deploys.
+Design: `docs/superpowers/specs/2026-12-13-v1.8-trust-design.md`. Details in CHANGELOG `v1.8.0`.
 
-1. ⬜ **Warn when a save fails.** `persist()` in `src/db/queries.web.ts` catches and ignores
-   `localStorage` write errors (storage full or unavailable). The app keeps running from memory,
-   so everything since the last good save is lost on reload with no message. Surface it: a clear
-   warning plus a prompt to export a backup.
-2. ⬜ **Never overwrite unreadable data.** If the stored data fails to parse, `initWebStore()`
-   replaces it with a fresh empty database and saves that — destroying whatever could have been
-   recovered. Keep the unreadable text under a separate key (and offer it as a download) before
-   starting fresh.
-3. ⬜ **Tests + a CI gate.** There are no tests in the repo; the verification harnesses the
-   changelog mentions (`v1.6.2`, `v1.6.5`) were never committed, and the deploy workflow only
-   builds and deploys. The pure logic is ideal test material: `streak.ts`, `date.ts`,
-   `backup.ts`, `allocationMath.ts`, `incomeMath.ts`, `yearMath.ts`, the calculator's `applyOp`,
-   and `compareVersions` in `lib/changelog.ts`. Add a runner, then run the tests and
-   `tsc --noEmit` in the workflow before the web export.
-4. ⬜ **Fix the one type error** — `app/closet.tsx:445` (`userSelect` inside a `Pressable` style
-   array). Found 2026-11-12; nothing catches it today because CI does not type-check.
-5. ⬜ **Dev-sandbox meta leak.** `app_meta` isn't in the backup format, so dev-sandbox meta edits
-   (e.g. the What's-New flag) leak on Exit. Fix the code *or* correct the dev-panel note that
-   claims they revert.
-6. ⬜ **Check the build number was bumped.** The stale-bundle guard only fires when
-   `ios.buildNumber` in `app.json` goes up, and nothing enforces that on release. Add a check so
-   a version change without a build bump fails CI.
+1. ✅ **Warn when a save fails** — a pinned banner with a one-tap backup export while saves are
+   failing; storage that throws on access no longer crashes startup.
+2. ✅ **Never overwrite unreadable data** — a recovery screen (Download it · Restore a backup ·
+   Start fresh) and no write of any kind until the user picks. *(Changed from the original idea
+   of copying the text to a second key, which could fail for the same "storage full" reason.)*
+3. ✅ **Tests + a CI gate** — Vitest (65 tests: pure logic + the web data layer); typecheck,
+   tests and the release check run before every deploy and on every branch push.
+4. ✅ **Fix the one type error** — `app/closet.tsx`.
+5. ✅ **Dev-sandbox meta leak** — fixed in code; Exit restores settings as well as data.
+6. ✅ **Check the build number was bumped** — `scripts/release-check.mjs`, compared against the
+   live site's `version.json`.
 
 ## Next — durability
 

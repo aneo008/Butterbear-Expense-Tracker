@@ -12,6 +12,47 @@ Everything that has shipped, **newest first**. What is planned next lives in
 
 ---
 
+## Phase 8 — Trust & durability · `v1.8` *(◑ Now list shipped in `v1.8.0`; Next list open)*
+Butter is web-first (decided 2026-11-12), and all three past data-loss incidents came from how the
+web build saves and loads. This release closes the two remaining silent paths and puts a gate in
+front of every deploy. Design: `docs/superpowers/specs/2026-12-13-v1.8-trust-design.md`.
+
+### `v1.8.0` — Your data, safer *(2026-12-13)*
+- 🐛 **A failed save is no longer silent.** `persist()` used to swallow `localStorage` errors
+  (storage full or blocked) and carry on from memory, so every change since the last good save
+  vanished on reload. It now tracks save health (`getSaveHealthy` / `onSaveHealthChange`), and a
+  pinned **`SaveWarningBanner`** says so with an **Export a backup** button; it clears itself after
+  the next good save and never re-announces while failures repeat.
+- 🐛 **A browser that blocks storage no longer stops the app starting.** Touching
+  `localStorage` is now guarded; Butter runs in memory with the banner showing. If stored data
+  can't even be read, that session never writes, so it can't overwrite data it never saw.
+- 🐛 **Unreadable saved data is never overwritten without asking.** `initWebStore()` used to
+  replace data it couldn't parse with an empty database and save it. Now anything that isn't a
+  Butter database (bad JSON, or JSON that isn't an object) is held untouched, every write is
+  blocked — including the startup chest backfill — and a **recovery screen** offers *Download
+  it*, *Restore a backup* or *Start fresh* (with confirmation). `resync()` applies the same rule
+  mid-session.
+- 🐛 **Note field padding** on Add Expense — the text no longer sits flush against the edge
+  (from the unreleased `v1.7.4` branch, folded in).
+- 🔧 **Dev sandbox restores settings too.** The restore point now carries every `app_meta` flag
+  alongside the data (`src/lib/devSandbox.ts`), so a wipe inside the sandbox no longer leaves the
+  last-backup date, tutorial and What's New markers cleared after Exit. A data-only restore point
+  from `v1.7.3` still restores its data.
+- 🔧 **Tests and a CI gate.** Vitest with 65 tests over the pure logic (streak, dates, backup
+  parsing, income and set-aside maths, year summary, calculator, version comparison) and the web
+  data layer, run against an in-memory `localStorage`. The calculator maths moved to
+  `src/lib/calc.ts`. `deploy.yml` now runs typecheck → tests → release check before exporting;
+  a new `ci.yml` runs the same on every other branch and on pull requests.
+- 🔧 **Release check** (`scripts/release-check.mjs`): fails CI if the two build numbers differ, if
+  What's New or this file doesn't lead with `app.json`'s version, or if the version changed
+  without the build number rising above the live site's. Warns and passes if the live site can't
+  be reached. `version.json` now carries `version` as well as `build`.
+- 🔧 Fixed the only TypeScript error (`app/closet.tsx`, `userSelect` on a `Pressable` style).
+- Verified: 65/65 tests; typecheck clean; in a real browser at 390px against the built site —
+  banner appears, exports and clears; recovery screen leaves storage untouched, downloads the raw
+  text, Cancel/confirm on Start fresh, restore from a good file and a rejected bad file; sandbox
+  Exit restores every setting; closet long-press selects no text; note field padding 12px; the
+  stale-bundle guard does exactly one reload for a newer build and none otherwise.
 
 ## Phase 7 — Due-date visibility, onboarding & interactive rewards · `v1.7` *(✅ complete, `v1.7.0`–`v1.7.3`)*
 Three things surfaced from daily phone use: "Due soon" showed only the next five payments with

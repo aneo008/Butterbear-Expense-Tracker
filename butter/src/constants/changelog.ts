@@ -17,6 +17,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.8.0',
+    pass: 'Phase 8',
+    title: 'Your data, safer',
+    date: '2026-12-13',
+    items: [
+      { tag: 'fix', text: "If Butter ever can't save a change — say your browser's storage is full — you'll now see a warning with a one-tap backup, instead of the change quietly disappearing later." },
+      { tag: 'fix', text: "If Butter can't read its saved data, it now stops and asks you what to do — download it, restore a backup, or start fresh — instead of starting over on its own." },
+      { tag: 'fix', text: 'The note field when adding an expense has a little more breathing room.' },
+    ],
+  },
+  {
     version: '1.7.3',
     pass: 'Phase 7',
     title: 'Gifts you already earned stay earned',
