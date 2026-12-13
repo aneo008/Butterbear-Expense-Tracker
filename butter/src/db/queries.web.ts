@@ -232,6 +232,11 @@ function applyParsed(parsed: Partial<DB>): void {
  * unparseable — mutators still have a valid in-memory `db` to operate on.
  */
 function resync(): void {
+  // While saves are failing (or storage couldn't be read), memory is AHEAD of
+  // storage: re-reading would throw away every unsaved change at the next edit
+  // and leave the banner's backup export without them. Another tab's write in
+  // this state would hit the same full/blocked storage, so nothing is missed.
+  if (!saveHealthy || storageUnusable) return;
   const ls = storage();
   if (!ls) return;
   try {

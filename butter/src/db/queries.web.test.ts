@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { installMemoryStorage, installThrowingStorage, MemoryStorage } from '../test/memoryStorage';
 import {
   initWebStore, insertExpense, getSaveHealthy, onSaveHealthChange, setMeta, backfillClaimedChests,
-  getStorageStatus, getUnreadableRaw, startFresh, restoreFromUnreadable,
+  getStorageStatus, getUnreadableRaw, startFresh, restoreFromUnreadable, getSnapshot,
 } from './queries.web';
 import { fullSnapshot } from '../test/fixtures';
 
@@ -71,6 +71,21 @@ describe('save health', () => {
     insertExpense(expense('a'));
     expect(store.map.get(KEY)).toBe('{"expenses":[{"id":"real"}]}');
     expect(getSaveHealthy()).toBe(false);
+  });
+
+  it('keeps every unsaved change while saves fail, and saves them all once storage recovers', () => {
+    insertExpense(expense('saved'));
+    store.failWrites(true);
+    insertExpense(expense('u1'));
+    insertExpense(expense('u2'));
+    insertExpense(expense('u3'));
+    setMeta('last_backup_at', 'x'); // what the banner's Export does after writing the file
+    const ids = (rows: { id: string }[]) => rows.map(e => e.id).sort();
+    expect(ids(getSnapshot().expenses)).toEqual(['saved', 'u1', 'u2', 'u3']);
+
+    store.failWrites(false);
+    insertExpense(expense('u4'));
+    expect(ids(stored().expenses)).toEqual(['saved', 'u1', 'u2', 'u3', 'u4']);
   });
 
   it('starts in memory, unhealthy, when the browser blocks storage entirely', () => {
