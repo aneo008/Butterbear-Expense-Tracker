@@ -110,8 +110,35 @@ build is caught before it deploys.
     `warnSoft`. Alongside it, wire the **`worried` mood**: the art exists, but `mascotMood.ts`
     never selects it (its comment still says "wired in Phase 5").
 11. ⬜ **Category edit & delete.** Only "add" exists today; SPEC §5 expects add / edit / delete.
-12. ⬜ **CSV import.** Settings shows "Import CSV — Coming soon". SPEC §9: parse rows into
-    expenses with a preview and a duplicate check.
+12. ⬜ **CSV import from another app.** Settings shows "Import CSV — Coming soon". The one
+    SPEC §9 hard requirement that never shipped: today the only way in from another expense app
+    is hand-converting its export into a Butter backup JSON and using Merge. This automates that.
+    Scope: a generic importer with smart auto-detect (not per-app presets), covering **expenses +
+    income**, as Settings → **"Import from another app"**, separate from JSON Restore.
+    *(Design carried over from an earlier session, 2026-09.)*
+    1. **Pick a `.csv`** — reuse the picker in `src/lib/fileio.ts`.
+    2. **Parse** — new pure `src/lib/csvImport.ts` (hand-rolled RFC 4180-style reader, no new
+       dependency, mirroring `src/lib/csv.ts`): quoted fields, embedded commas / newlines, BOM,
+       `;` delimiter.
+    3. **Column mapping** — auto-detect common headers (`date`/`when`, `amount`/`value`/`price`,
+       `category`, `note`/`description`/`memo`/`payee`), each overridable. Normalise currency
+       symbols and thousand separators; resolve `DD/MM/YYYY` vs `MM/DD/YYYY` vs ISO (ask only
+       when genuinely ambiguous); read the sign convention or a `type` column — the same signal
+       splits **expense vs income** rows.
+    4. **Category mapping** — map each distinct category in the file to an existing Butter
+       category, auto-create one, or skip.
+    5. **Preview + duplicate check** — "N expenses · M income · K unparseable · J look like
+       duplicates", confirmed before anything is written.
+    6. **Write through `mergeData()`**, not direct inserts — native transaction atomicity, web
+       `resync()`, id-based dedupe, and a `MergeResult` summary for free; Merge already leaves
+       coins / streak / wardrobe alone.
+    - ⚠️ **Deterministic ids are the crux.** Merge dedupes by id and a foreign CSV has none, so
+      derive each id from a stable hash of `date|amount|category|note`; re-importing the same
+      file is then a no-op. Also content-match against existing expenses to catch rows already
+      entered by hand.
+    - 🔒 Validate every row with `parseBackup`'s per-row discipline; nudge a JSON backup first;
+      strictly additive (no Replace path).
+    - Out of scope unless re-decided: recurring payments / set-asides, and non-CSV formats.
 13. ⬜ **Currency setting.** `budget.currency` is stored, but there is no UI and "SGD" is
     hard-coded in the screens.
 14. ⬜ **Pass F — Story panels.** The SPEC's main curiosity hook; the 14-panel script and unlock
@@ -125,7 +152,15 @@ build is caught before it deploys.
     - Consider generating `constants/changelog.ts` from `CHANGELOG.md` instead of hand-mirroring.
 16. ⬜ **Analytics leftovers** (deliberately left out of Phase 5): a spendable-line overlay on
     the trend chart, a category drill-down trend, and a performance pass (nothing felt slow at
-    current data sizes).
+    current data sizes). Added 2026-09:
+    - **Rolling-average line on the spending trend** (3- and/or 12-month) over the 12-month bars
+      (`src/components/TrendBars.tsx`, `app/(tabs)/insights.tsx`). Do it together with the
+      spendable-line overlay as one "trend overlays" pass; the maths belongs beside
+      `getMonthlyTotals()` / `src/lib/yearMath.ts`.
+    - **Extend the yearly dashboard** beyond the single "Compared to last year" card:
+      multi-year comparison, a full-year projection (respecting the elapsed-months rule — never
+      project unset future income), and per-category share trends across years. Read-side
+      only, no schema change.
 
 ---
 
