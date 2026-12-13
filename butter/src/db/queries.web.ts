@@ -76,26 +76,73 @@ function freshDB(): DB {
 
 let db: DB = freshDB();
 
-function hasStorage(): boolean {
-  return typeof localStorage !== 'undefined';
+// The browser's localStorage, or null when it can't be used. Some browsers throw
+// on merely touching it when site data is blocked, so the access is guarded —
+// an exception here must never escape and stop the app from starting.
+function storage(): Storage | null {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---- save health (v1.8.0) ----
+// Whether the most recent save actually reached storage. A failed save used to be
+// swallowed silently; now it is tracked so the UI can warn (SaveWarningBanner).
+let saveHealthy = true;
+// Set when storage couldn't even be READ at startup: we don't know what's there,
+// so this session never writes (it could overwrite data we never saw).
+let storageUnusable = false;
+const saveHealthListeners = new Set<(healthy: boolean) => void>();
+
+function setSaveHealthy(healthy: boolean): void {
+  if (healthy === saveHealthy) return; // only announce changes — no repeat warnings
+  saveHealthy = healthy;
+  saveHealthListeners.forEach(l => l(healthy));
+}
+
+/** True while the latest save reached storage. */
+export function getSaveHealthy(): boolean {
+  return saveHealthy;
+}
+
+/** Subscribe to save-health changes; returns an unsubscribe function. */
+export function onSaveHealthChange(listener: (healthy: boolean) => void): () => void {
+  saveHealthListeners.add(listener);
+  return () => { saveHealthListeners.delete(listener); };
 }
 
 function persist(): void {
-  if (!hasStorage()) return;
+  const ls = storage();
+  if (!ls || storageUnusable) {
+    setSaveHealthy(false);
+    return;
+  }
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    ls.setItem(STORAGE_KEY, JSON.stringify(db));
+    setSaveHealthy(true);
   } catch {
-    // Storage full / unavailable — keep working from memory.
+    // Storage full / unavailable — keep working from memory, but say so.
+    setSaveHealthy(false);
   }
 }
 
 /** Called by database.web.ts initDatabase(). Loads existing data or seeds. */
 export function initWebStore(): void {
-  if (!hasStorage()) {
+  const ls = storage();
+  storageUnusable = false;
+  let raw: string | null = null;
+  try {
+    raw = ls ? ls.getItem(STORAGE_KEY) : null;
+  } catch {
+    storageUnusable = true;
+  }
+  if (!ls || storageUnusable) {
     db = freshDB();
+    setSaveHealthy(false);
     return;
   }
-  const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) {
     db = freshDB();
     persist();
@@ -147,9 +194,10 @@ function applyParsed(parsed: Partial<DB>): void {
  * unparseable — mutators still have a valid in-memory `db` to operate on.
  */
 function resync(): void {
-  if (!hasStorage()) return;
+  const ls = storage();
+  if (!ls) return;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = ls.getItem(STORAGE_KEY);
     if (!raw) return;
     applyParsed(JSON.parse(raw));
   } catch {

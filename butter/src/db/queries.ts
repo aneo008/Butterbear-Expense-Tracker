@@ -753,6 +753,18 @@ export function mergeData(snap: Snapshot): MergeResult {
   return { categoriesAdded, expensesAdded, incomeEventsAdded, salaryRowsAdded, incomeOverridesAdded, allocationHistoryAdded, allocationAmountHistoryAdded };
 }
 
+// ---- save health (v1.8.0) ----
+// The web layer tracks whether its last localStorage write succeeded. SQLite
+// writes throw on failure instead, so native always reports healthy.
+
+export function getSaveHealthy(): boolean {
+  return true;
+}
+
+export function onSaveHealthChange(_listener: (healthy: boolean) => void): () => void {
+  return () => {};
+}
+
 // ---- app_meta key/value (last backup date, future flags) ----
 
 export function getMeta(key: string): string | null {
