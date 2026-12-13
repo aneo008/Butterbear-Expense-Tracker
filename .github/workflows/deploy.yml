@@ -36,6 +36,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Gate: nothing deploys unless it type-checks and the tests pass.
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
       - name: Embed roadmap (in-app dev reader)
         run: node scripts/gen-roadmap.mjs
 
