@@ -160,14 +160,21 @@ export function initWebStore(): void {
   } catch {
     parsed = undefined;
   }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+  if (!isButterDB(parsed)) {
     // Not a Butter database. Hold it untouched (in memory AND in storage) and run
     // on an empty in-memory copy until the user picks Restore or Start fresh.
     unreadableRaw = raw;
     db = freshDB();
     return;
   }
-  applyParsed(parsed as Partial<DB>);
+  try {
+    applyParsed(parsed);
+  } catch {
+    // Right outer shape, but a row Butter can't load (e.g. a null entry): treat it
+    // as unreadable rather than letting startup crash on a blank screen.
+    unreadableRaw = raw;
+    db = freshDB();
+  }
 }
 
 /** 'unreadable' while stored data couldn't be read and the user hasn't chosen yet. */
@@ -192,6 +199,27 @@ export function restoreFromUnreadable(snap: Snapshot): void {
   unreadableRaw = null;
   db = freshDB();
   replaceAllData(snap);
+}
+
+const ARRAY_FIELDS = [
+  'expenses', 'categories', 'allocations', 'allocation_groups', 'salary_history',
+  'income_events', 'income_overrides', 'allocation_history', 'allocation_amount_history',
+] as const;
+const OBJECT_FIELDS = ['game_state', 'budget', 'app_meta'] as const;
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * v1.8.0: is this parsed value something Butter can load? It must be an object,
+ * and every known field that IS present must have the right shape — otherwise
+ * loading would throw (blank screen) or silently drop the field on the next save.
+ * Absent fields are fine (older versions didn't have them).
+ */
+function isButterDB(parsed: unknown): parsed is Partial<DB> {
+  if (!isPlainObject(parsed)) return false;
+  for (const f of ARRAY_FIELDS) if (parsed[f] !== undefined && !Array.isArray(parsed[f])) return false;
+  for (const f of OBJECT_FIELDS) if (parsed[f] !== undefined && !isPlainObject(parsed[f])) return false;
+  return true;
 }
 
 // Spread `parsed` FIRST so any field this build doesn't know about (written by
@@ -244,7 +272,7 @@ function resync(): void {
     if (!raw) return;
     const parsed = JSON.parse(raw);
     // Same rule as initWebStore: a value that isn't a Butter database is ignored.
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return;
+    if (!isButterDB(parsed)) return;
     applyParsed(parsed);
   } catch {
     // Corrupt read — keep working from the current in-memory copy. Unlike

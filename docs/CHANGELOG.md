@@ -18,9 +18,12 @@ web build saves and loads. This release closes the two remaining silent paths an
 front of every deploy. Design: `docs/superpowers/specs/2026-12-13-v1.8-trust-design.md`.
 
 ### `v1.8.0` — Your data, safer *(2026-12-13)*
-- 🐛 **A failed save is no longer silent.** `persist()` used to swallow `localStorage` errors
-  (storage full or blocked) and carry on from memory, so every change since the last good save
-  vanished on reload. It now tracks save health (`getSaveHealthy` / `onSaveHealthChange`), and a
+- 🐛 **A failed save is no longer silent, and no longer loses work.** `persist()` used to swallow
+  `localStorage` errors (storage full or blocked) and carry on from memory — and because every
+  change first re-read the older saved copy (`resync()`), each new change also dropped the
+  unsaved ones before it. Now `resync()` skips that re-read while saves are failing, so unsaved
+  changes stay in memory, appear in an exported backup, and are all written once storage
+  recovers. It also tracks save health (`getSaveHealthy` / `onSaveHealthChange`), and a
   pinned **`SaveWarningBanner`** says so with an **Export a backup** button; it clears itself after
   the next good save and never re-announces while failures repeat.
 - 🐛 **A browser that blocks storage no longer stops the app starting.** Touching
@@ -30,7 +33,9 @@ front of every deploy. Design: `docs/superpowers/specs/2026-12-13-v1.8-trust-des
   replace data it couldn't parse with an empty database and save it. Now anything that isn't a
   Butter database (bad JSON, or JSON that isn't an object) is held untouched, every write is
   blocked — including the startup chest backfill — and a **recovery screen** offers *Download
-  it*, *Restore a backup* or *Start fresh* (with confirmation). `resync()` applies the same rule
+  it*, *Restore a backup* or *Start fresh* (with confirmation). The same applies to an object
+  whose known fields have the wrong shape (e.g. `expenses` not a list) or a row that can't be
+  loaded — previously a blank screen that never went away. `resync()` applies the same rule
   mid-session.
 - 🐛 **Note field padding** on Add Expense — the text no longer sits flush against the edge
   (from the unreleased `v1.7.4` branch, folded in).
@@ -38,7 +43,7 @@ front of every deploy. Design: `docs/superpowers/specs/2026-12-13-v1.8-trust-des
   alongside the data (`src/lib/devSandbox.ts`), so a wipe inside the sandbox no longer leaves the
   last-backup date, tutorial and What's New markers cleared after Exit. A data-only restore point
   from `v1.7.3` still restores its data.
-- 🔧 **Tests and a CI gate.** Vitest with 65 tests over the pure logic (streak, dates, backup
+- 🔧 **Tests and a CI gate.** Vitest with 71 tests over the pure logic (streak, dates, backup
   parsing, income and set-aside maths, year summary, calculator, version comparison) and the web
   data layer, run against an in-memory `localStorage`. The calculator maths moved to
   `src/lib/calc.ts`. `deploy.yml` now runs typecheck → tests → release check before exporting;
@@ -48,7 +53,7 @@ front of every deploy. Design: `docs/superpowers/specs/2026-12-13-v1.8-trust-des
   without the build number rising above the live site's. Warns and passes if the live site can't
   be reached. `version.json` now carries `version` as well as `build`.
 - 🔧 Fixed the only TypeScript error (`app/closet.tsx`, `userSelect` on a `Pressable` style).
-- Verified: 65/65 tests; typecheck clean; in a real browser at 390px against the built site —
+- Verified: 71/71 tests; typecheck clean; in a real browser at 390px against the built site —
   banner appears, exports and clears; recovery screen leaves storage untouched, downloads the raw
   text, Cancel/confirm on Start fresh, restore from a good file and a rejected bad file; sandbox
   Exit restores every setting; closet long-press selects no text; note field padding 12px; the

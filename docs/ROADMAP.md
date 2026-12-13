@@ -63,7 +63,7 @@ Design: `docs/superpowers/specs/2026-12-13-v1.8-trust-design.md`. Details in CHA
 2. ✅ **Never overwrite unreadable data** — a recovery screen (Download it · Restore a backup ·
    Start fresh) and no write of any kind until the user picks. *(Changed from the original idea
    of copying the text to a second key, which could fail for the same "storage full" reason.)*
-3. ✅ **Tests + a CI gate** — Vitest (65 tests: pure logic + the web data layer); typecheck,
+3. ✅ **Tests + a CI gate** — Vitest (71 tests: pure logic + the web data layer); typecheck,
    tests and the release check run before every deploy and on every branch push.
 4. ✅ **Fix the one type error** — `app/closet.tsx`.
 5. ✅ **Dev-sandbox meta leak** — fixed in code; Exit restores settings as well as data.

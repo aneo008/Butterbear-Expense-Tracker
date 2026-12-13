@@ -115,6 +115,15 @@ describe('unreadable stored data', () => {
     expect(store.map.get(KEY)).toBe(raw);
   });
 
+  it.each(['{"expenses":{}}', '{"allocations":{}}', '{"game_state":"x"}', '{"app_meta":[]}', '{"allocations":[null]}'])(
+    'treats an object with wrong-shaped fields (%s) as unreadable instead of crashing',
+    raw => {
+      expect(() => loadRaw(raw)).not.toThrow();
+      expect(getStorageStatus()).toBe('unreadable');
+      expect(store.map.get(KEY)).toBe(raw);
+    }
+  );
+
   it('blocks every write, including the startup backfill, until the user decides', () => {
     loadRaw('{not json');
     insertExpense(expense('a'));
