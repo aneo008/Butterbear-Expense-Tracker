@@ -19,10 +19,11 @@ import {
   GameStateFull,
   Snapshot,
   DevPatch,
+  StorageStatus,
 } from './types';
 import { Slot, EquippedMap } from '../constants/storeItems';
 
-export type { Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
+export type { StorageStatus, Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
 
 const STORAGE_KEY = 'butter.db.v1';
 
@@ -94,6 +95,9 @@ let saveHealthy = true;
 // Set when storage couldn't even be READ at startup: we don't know what's there,
 // so this session never writes (it could overwrite data we never saw).
 let storageUnusable = false;
+// Set when stored data exists but isn't a Butter database. Its raw text is kept
+// here and every write is blocked until the user chooses (RecoveryScreen).
+let unreadableRaw: string | null = null;
 const saveHealthListeners = new Set<(healthy: boolean) => void>();
 
 function setSaveHealthy(healthy: boolean): void {
@@ -114,6 +118,7 @@ export function onSaveHealthChange(listener: (healthy: boolean) => void): () => 
 }
 
 function persist(): void {
+  if (unreadableRaw !== null) return; // never overwrite data we couldn't read
   const ls = storage();
   if (!ls || storageUnusable) {
     setSaveHealthy(false);
@@ -132,6 +137,7 @@ function persist(): void {
 export function initWebStore(): void {
   const ls = storage();
   storageUnusable = false;
+  unreadableRaw = null;
   let raw: string | null = null;
   try {
     raw = ls ? ls.getItem(STORAGE_KEY) : null;
@@ -148,12 +154,44 @@ export function initWebStore(): void {
     persist();
     return;
   }
+  let parsed: unknown;
   try {
-    applyParsed(JSON.parse(raw));
+    parsed = JSON.parse(raw);
   } catch {
-    db = freshDB();
-    persist();
+    parsed = undefined;
   }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    // Not a Butter database. Hold it untouched (in memory AND in storage) and run
+    // on an empty in-memory copy until the user picks Restore or Start fresh.
+    unreadableRaw = raw;
+    db = freshDB();
+    return;
+  }
+  applyParsed(parsed as Partial<DB>);
+}
+
+/** 'unreadable' while stored data couldn't be read and the user hasn't chosen yet. */
+export function getStorageStatus(): StorageStatus {
+  return unreadableRaw !== null ? 'unreadable' : 'ok';
+}
+
+/** The stored text Butter couldn't read (for "Download it"), or null. */
+export function getUnreadableRaw(): string | null {
+  return unreadableRaw;
+}
+
+/** User chose Start fresh: drop the unreadable data and save an empty database. */
+export function startFresh(): void {
+  unreadableRaw = null;
+  db = freshDB();
+  persist();
+}
+
+/** User chose Restore: replace the unreadable data with a parsed backup. */
+export function restoreFromUnreadable(snap: Snapshot): void {
+  unreadableRaw = null;
+  db = freshDB();
+  replaceAllData(snap);
 }
 
 // Spread `parsed` FIRST so any field this build doesn't know about (written by
@@ -199,7 +237,10 @@ function resync(): void {
   try {
     const raw = ls.getItem(STORAGE_KEY);
     if (!raw) return;
-    applyParsed(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    // Same rule as initWebStore: a value that isn't a Butter database is ignored.
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return;
+    applyParsed(parsed);
   } catch {
     // Corrupt read — keep working from the current in-memory copy. Unlike
     // initWebStore this isn't first-load, so resetting here would itself be

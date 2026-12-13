@@ -17,10 +17,11 @@ import {
   GameStateFull,
   Snapshot,
   DevPatch,
+  StorageStatus,
 } from './types';
 import { Slot, EquippedMap } from '../constants/storeItems';
 
-export type { Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
+export type { StorageStatus, Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
 
 export function insertExpense(expense: Omit<Expense, 'created_at'>): void {
   const db = getDb();
@@ -764,6 +765,22 @@ export function getSaveHealthy(): boolean {
 export function onSaveHealthChange(_listener: (healthy: boolean) => void): () => void {
   return () => {};
 }
+
+// ---- unreadable stored data (v1.8.0) ----
+// A web-only concern: localStorage holds the whole database as one text blob
+// that can be unreadable. SQLite has no equivalent, so native is always 'ok'.
+
+export function getStorageStatus(): StorageStatus {
+  return 'ok';
+}
+
+export function getUnreadableRaw(): string | null {
+  return null;
+}
+
+export function startFresh(): void {}
+
+export function restoreFromUnreadable(_snap: Snapshot): void {}
 
 // ---- app_meta key/value (last backup date, future flags) ----
 

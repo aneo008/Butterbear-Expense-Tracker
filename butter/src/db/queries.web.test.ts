@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { installMemoryStorage, installThrowingStorage, MemoryStorage } from '../test/memoryStorage';
-import { initWebStore, insertExpense, getSaveHealthy, onSaveHealthChange } from './queries.web';
+import {
+  initWebStore, insertExpense, getSaveHealthy, onSaveHealthChange, setMeta, backfillClaimedChests,
+  getStorageStatus, getUnreadableRaw, startFresh, restoreFromUnreadable,
+} from './queries.web';
+import { fullSnapshot } from '../test/fixtures';
 
 const KEY = 'butter.db.v1';
 let store: MemoryStorage;
@@ -74,5 +78,61 @@ describe('save health', () => {
     expect(() => initWebStore()).not.toThrow();
     expect(getSaveHealthy()).toBe(false);
     expect(() => insertExpense(expense('a'))).not.toThrow();
+  });
+});
+
+describe('unreadable stored data', () => {
+  const loadRaw = (raw: string) => {
+    store.map.set(KEY, raw);
+    initWebStore();
+  };
+
+  it('is held, not replaced, when it is not JSON', () => {
+    loadRaw('{not json');
+    expect(getStorageStatus()).toBe('unreadable');
+    expect(getUnreadableRaw()).toBe('{not json');
+    expect(store.map.get(KEY)).toBe('{not json');
+  });
+
+  it.each(['null', '[]', '42'])('treats JSON that is not a Butter database (%s) as unreadable', raw => {
+    loadRaw(raw);
+    expect(getStorageStatus()).toBe('unreadable');
+    expect(store.map.get(KEY)).toBe(raw);
+  });
+
+  it('blocks every write, including the startup backfill, until the user decides', () => {
+    loadRaw('{not json');
+    insertExpense(expense('a'));
+    setMeta('x', '1');
+    backfillClaimedChests();
+    expect(store.map.get(KEY)).toBe('{not json');
+    expect(getSaveHealthy()).toBe(true); // blocked is not the same as failed
+  });
+
+  it('starts fresh only when asked', () => {
+    loadRaw('{not json');
+    startFresh();
+    expect(getStorageStatus()).toBe('ok');
+    expect(getUnreadableRaw()).toBeNull();
+    expect(stored().expenses).toEqual([]);
+  });
+
+  it('restores a backup over the unreadable data', () => {
+    loadRaw('{not json');
+    restoreFromUnreadable(fullSnapshot());
+    expect(getStorageStatus()).toBe('ok');
+    expect(stored().expenses.map((e: { id: string }) => e.id)).toEqual(['e1']);
+  });
+
+  it('ignores a non-database value appearing mid-session instead of saving over real data', () => {
+    insertExpense(expense('a'));
+    store.map.set(KEY, '[]');
+    insertExpense(expense('b'));
+    expect(stored().expenses.map((e: { id: string }) => e.id)).toEqual(['a', 'b']);
+  });
+
+  it('still starts fresh, as ok, when nothing is stored', () => {
+    loadRaw('');
+    expect(getStorageStatus()).toBe('ok');
   });
 });

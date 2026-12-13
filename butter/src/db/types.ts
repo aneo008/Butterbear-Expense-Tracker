@@ -163,3 +163,8 @@ export type DevPatch = Partial<{
   claimed_chests: string;  // JSON number[] string
   pending_chests: string;  // JSON number[] string
 }>;
+
+// v1.8.0: whether the stored data could be read. 'unreadable' = something is
+// stored but it isn't a Butter database; nothing is written until the user picks
+// Restore or Start fresh on the recovery screen.
+export type StorageStatus = 'ok' | 'unreadable';
