@@ -16,7 +16,6 @@ import * as Haptics from '../../src/lib/haptics';
 import { Alert } from '../../src/lib/dialog';
 import { useExpenseStore } from '../../src/store/useExpenseStore';
 import {
-  getSnapshot,
   getAllExpenses,
   getAllCategories,
   getExpensesBetween,
@@ -26,13 +25,13 @@ import {
   setMeta,
 } from '../../src/db/queries';
 import TutorialSheet from '../../src/components/TutorialSheet';
-import { serializeBackup, parseBackup } from '../../src/lib/backup';
+import { parseBackup } from '../../src/lib/backup';
+import { exportBackupFile, LAST_BACKUP_KEY } from '../../src/lib/exportBackup';
 import { expensesToCSV } from '../../src/lib/csv';
 import { writeAndShare, pickAndReadText } from '../../src/lib/fileio';
 import { todayISO, currentMonth } from '../../src/lib/date';
 import { colors } from '../../src/constants/theme';
 
-const LAST_BACKUP_KEY = 'last_backup_at';
 
 function stamp(): string {
   return todayISO().replace(/-/g, '');
@@ -107,11 +106,8 @@ export default function SettingsScreen() {
     if (busy) return;
     setBusy(true);
     try {
-      const json = serializeBackup(getSnapshot());
-      await writeAndShare(`butter-backup-${stamp()}.json`, json, 'application/json');
-      const now = new Date().toISOString();
-      setMeta(LAST_BACKUP_KEY, now);
-      setLastBackup(now);
+      await exportBackupFile();
+      setLastBackup(getMeta(LAST_BACKUP_KEY));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (e: any) {
       Alert.alert('Export failed', e?.message ?? 'Something went wrong.');

@@ -11,6 +11,7 @@ import { reloadIfStale } from '../src/lib/staleness';
 import { useExpenseStore } from '../src/store/useExpenseStore';
 import { DialogHost } from '../src/lib/dialog';
 import DevBanner from '../src/components/DevBanner';
+import SaveWarningBanner from '../src/components/SaveWarningBanner';
 import { colors } from '../src/constants/theme';
 
 export default function RootLayout() {
@@ -57,6 +58,7 @@ export default function RootLayout() {
       {/* In-flow banner: when the dev sandbox is active it sits above all screens
           and pushes them down (no overlap); renders nothing otherwise. */}
       <DevBanner />
+      <SaveWarningBanner />
       <Stack screenOptions={{ headerShown: false }} />
       <DialogHost />
     </GestureHandlerRootView>
