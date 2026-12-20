@@ -16,6 +16,8 @@ export type LessonDeck = {
   sources: string[];
 };
 
+import { LESSON_REWARD, WEEKLY_PROFIT_CAP } from '../lib/investMath';
+
 const DESIGN_DOC =
   'https://github.com/aneo008/Butterbear-Expense-Tracker/blob/main/docs/superpowers/specs/2026-12-20-v1.9-invest-design.md';
 // Sources checked word for word against the live pages on 2026-12-20 (fact-check
@@ -43,12 +45,12 @@ export const INVEST_TOUR: TourStage[] = [
       {
         emoji: '🔁',
         title: 'Coins in, coins back',
-        body: 'You can always take back what you put in. Only profit on top is limited, to 200 coins a week. Put in 3,000 and grow it to 3,500? The 3,000 comes back right away, and the extra 500 at 200 a week.',
+        body: `You can always take back what you put in. Only profit on top is limited, to ${WEEKLY_PROFIT_CAP} coins a week. Put in 3,000 and grow it to 3,500? The 3,000 comes back right away, and the extra 500 at ${WEEKLY_PROFIT_CAP} a week.`,
       },
       {
         emoji: '📚',
         title: 'Learn as you go',
-        body: 'Lessons live on the Learn shelf — finish one for +10 coins the first time. Tap ? up top to see this tour again, or tap a bunny any time to check what it stands for.',
+        body: `Lessons live on the Learn shelf — finish one for +${LESSON_REWARD} coins the first time. Tap ? up top to see this tour again, or tap a bunny any time to check what it stands for.`,
       },
     ],
   },
@@ -64,7 +66,7 @@ export const LESSON_DECKS: LessonDeck[] = [
       { emoji: '🍓', title: 'Strawberry Dollars (SBD)', body: 'SBD stands in for the Singapore dollar. It\'s the money in your Invest wallet.' },
       { emoji: '🐰', title: 'Osaka Dollars (OSD)', body: 'OSD stands in for the US dollar. US stocks are priced in it. It arrives with brokers in a coming update.' },
       { emoji: '🪙', title: 'Coins become SBD', body: '1 Butter coin = 100 SBD. You convert whole coins, and you can always take back what you put in.' },
-      { emoji: '⏳', title: 'Profit comes back slowly', body: 'Anything you earn on top of what you put in comes back at up to 200 coins a week, so the Shop stays fair for everyone.' },
+      { emoji: '⏳', title: 'Profit comes back slowly', body: `Anything you earn on top of what you put in comes back at up to ${WEEKLY_PROFIT_CAP} coins a week, so the Shop stays fair for everyone.` },
     ],
     sources: [DESIGN_DOC],
   },
@@ -122,6 +124,11 @@ export const LESSON_DECKS: LessonDeck[] = [
 export const JIT: Record<'first_coins_in', string> = {
   first_coins_in: 'leave-it-alone',
 };
+
+/** Stage numbers whose tour cards haven't been seen, in order — mark exactly these once shown. */
+export function unseenTourStages(tourSeen: number[]): number[] {
+  return INVEST_TOUR.map(t => t.stage).filter(n => !tourSeen.includes(n)).sort((a, b) => a - b);
+}
 
 /** Tour cards from every stage not yet seen, in stage order. */
 export function unseenTourCards(tourSeen: number[]): Card[] {

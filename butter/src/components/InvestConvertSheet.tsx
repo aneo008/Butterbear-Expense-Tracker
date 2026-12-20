@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Modal, TextInput } from 'react-native';
 import { useExpenseStore } from '../store/useExpenseStore';
 import { returnAllowance, SBD_CENTS_PER_COIN } from '../lib/investMath';
@@ -21,16 +21,20 @@ export default function InvestConvertSheet({ direction, visible, onClose, onConv
   const { gameState, investState, investCoinsIn, investCoinsOut } = useExpenseStore();
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  // One conversion per opening: a second tap can land before the sheet has gone.
+  const submitted = useRef(false);
 
-  useEffect(() => { if (visible) { setText(''); setError(null); } }, [visible]);
+  useEffect(() => { if (visible) { setText(''); setError(null); submitted.current = false; } }, [visible]);
 
   const max = direction === 'in' ? gameState.coins : returnAllowance(investState, todayISO()).maxCoins;
   const coins = /^\d+$/.test(text) ? parseInt(text, 10) : 0;
   const valid = coins > 0 && coins <= max;
 
   const confirm = () => {
+    if (submitted.current) return;
     const r = direction === 'in' ? investCoinsIn(coins) : investCoinsOut(coins);
     if (r.ok) {
+      submitted.current = true;
       onClose();
       onConverted?.(direction, coins);
       return;

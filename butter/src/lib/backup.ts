@@ -131,7 +131,7 @@ export function parseBackup(text: string): Snapshot {
     checkRows([b.game_state], 'progress (game state)', r =>
       isNum(r.streak_count) && isNum(r.longest_streak) && isNum(r.total_entries) &&
       isNum(r.coins) && isNum(r.coins_earned_today) && isStrOrNull(r.last_log_date) &&
-      isStrOrNull(r.invest_state) // v1.9.0 wallet (absent before v1.9)
+      (r.invest_state === undefined || isStr(r.invest_state)) // v1.9.0 wallet (absent before v1.9)
     );
   }
 

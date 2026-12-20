@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, SafeAreaView, Pressable, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useExpenseStore } from '../src/store/useExpenseStore';
 import { backOrHome } from '../src/lib/nav';
 import { returnAllowance, sbdValueCoins } from '../src/lib/investMath';
 import { todayISO } from '../src/lib/date';
-import { unseenTourCards, allTourCards, JIT, LESSON_DECKS, Card } from '../src/constants/investContent';
+import { unseenTourCards, unseenTourStages, allTourCards, JIT, LESSON_DECKS, Card } from '../src/constants/investContent';
 import CurrencyBadge from '../src/components/CurrencyBadge';
 import InvestConvertSheet from '../src/components/InvestConvertSheet';
 import CardDeckSheet from '../src/components/CardDeckSheet';
@@ -15,23 +15,42 @@ import { colors, radius, fonts, cardShadow } from '../src/constants/theme';
 // v1.9.0 Invest — the wallet. Opened from the Shop's Invest card (a stack route,
 // not a 5th tab). Design: docs/superpowers/specs/2026-12-20-v1.9-invest-design.md
 
-type Deck = { cards: Card[]; kind: 'tour' | 'replay' | 'jit'; deckId?: string };
+// `stages`: tour stages this deck counts as showing (marked seen when it closes).
+// `jit`: the just-in-time trigger it answers (marked seen when it closes).
+type Deck = { cards: Card[]; kind: 'tour' | 'replay' | 'jit'; deckId?: string; stages?: number[]; jit?: string };
 
 export default function InvestScreen() {
   const router = useRouter();
   const { gameState, investState, markInvestSeen, finishLessonDeck } = useExpenseStore();
-  const [convert, setConvert] = useState<'in' | 'out' | null>(null);
+  // Direction is kept apart from open/closed so a closing sheet keeps its own title.
+  const [convertDir, setConvertDir] = useState<'in' | 'out'>('in');
+  const [convertOpen, setConvertOpen] = useState(false);
+  const openConvert = (dir: 'in' | 'out') => { setConvertDir(dir); setConvertOpen(true); };
+  // Pending delayed openings (auto-tour, just-in-time lesson); cleared on leave.
+  const tourTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const jitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [deck, setDeck] = useState<Deck | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // First open: the tour cards not yet seen, once.
   useEffect(() => {
     const cards = unseenTourCards(investState.tour_seen);
-    if (!cards.length) return;
-    const t = setTimeout(() => setDeck({ cards, kind: 'tour' }), 600);
-    return () => clearTimeout(t);
+    if (cards.length) {
+      const stages = unseenTourStages(investState.tour_seen);
+      tourTimer.current = setTimeout(() => setDeck(d => d ?? { cards, kind: 'tour', stages }), 600);
+    }
+    return () => {
+      if (tourTimer.current) clearTimeout(tourTimer.current);
+      if (jitTimer.current) clearTimeout(jitTimer.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const openReplay = () => {
+    // Opening the tour by hand replaces the automatic one, and counts as seeing it.
+    if (tourTimer.current) { clearTimeout(tourTimer.current); tourTimer.current = null; }
+    setDeck({ cards: allTourCards(), kind: 'replay', stages: unseenTourStages(investState.tour_seen) });
+  };
 
   useEffect(() => {
     if (!toast) return;
@@ -40,10 +59,9 @@ export default function InvestScreen() {
   }, [toast]);
 
   const closeDeck = (finished: boolean) => {
-    if (deck?.kind === 'tour') {
-      // Mark every stage whose cards were shown.
-      [1].forEach(stage => markInvestSeen('tour', stage));
-    }
+    // Mark every tour stage whose cards were shown, and the just-in-time trigger.
+    deck?.stages?.forEach(stage => markInvestSeen('tour', stage));
+    if (deck?.jit) markInvestSeen('jit', deck.jit);
     if (deck?.kind === 'jit' && finished && deck.deckId) {
       const paid = finishLessonDeck(deck.deckId);
       if (paid > 0) setToast(`+${paid} 🪙 for finishing a lesson`);
@@ -55,8 +73,8 @@ export default function InvestScreen() {
     setToast(direction === 'in' ? `🪙 ${coins} → SBD` : `🪙 ${coins} back to your coins`);
     if (direction === 'in' && !investState.jit_seen.includes('first_coins_in')) {
       const d = LESSON_DECKS.find(x => x.id === JIT.first_coins_in);
-      markInvestSeen('jit', 'first_coins_in');
-      if (d) setTimeout(() => setDeck({ cards: d.cards, kind: 'jit', deckId: d.id }), 400);
+      // Marked seen when it closes (closeDeck), so leaving first doesn't lose it.
+      if (d) jitTimer.current = setTimeout(() => setDeck({ cards: d.cards, kind: 'jit', deckId: d.id, jit: 'first_coins_in' }), 400);
     }
   };
 
@@ -72,7 +90,7 @@ export default function InvestScreen() {
           </Pressable>
           <Text style={styles.heading}>Invest</Text>
           <Pressable
-            onPress={() => setDeck({ cards: allTourCards(), kind: 'replay' })}
+            onPress={openReplay}
             hitSlop={8}
             style={styles.help}
             accessibilityLabel="invest-tour-replay"
@@ -90,14 +108,14 @@ export default function InvestScreen() {
           <View style={styles.actions}>
             <Pressable
               style={[styles.action, gameState.coins <= 0 && styles.actionOff]}
-              onPress={gameState.coins > 0 ? () => setConvert('in') : undefined}
+              onPress={gameState.coins > 0 ? () => openConvert('in') : undefined}
               accessibilityLabel="convert-in"
             >
               <Text style={styles.actionText}>Coins → SBD</Text>
             </Pressable>
             <Pressable
               style={[styles.action, styles.actionGhost, allowance.maxCoins <= 0 && styles.actionOff]}
-              onPress={allowance.maxCoins > 0 ? () => setConvert('out') : undefined}
+              onPress={allowance.maxCoins > 0 ? () => openConvert('out') : undefined}
               accessibilityLabel="convert-out"
             >
               <Text style={styles.actionText}>SBD → coins</Text>
@@ -126,9 +144,9 @@ export default function InvestScreen() {
       )}
 
       <InvestConvertSheet
-        direction={convert ?? 'in'}
-        visible={convert !== null}
-        onClose={() => setConvert(null)}
+        direction={convertDir}
+        visible={convertOpen}
+        onClose={() => setConvertOpen(false)}
         onConverted={onConverted}
       />
       <CardDeckSheet

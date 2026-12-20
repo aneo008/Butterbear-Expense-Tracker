@@ -1,7 +1,7 @@
 // v1.9.0 Invest: the two pretend currencies. Copy here is what the tap-to-explain
 // card (CurrencySheet) shows, so a user who forgets can always check.
 import { colors } from './theme';
-import { SBD_CENTS_PER_COIN } from '../lib/investMath';
+import { SBD_CENTS_PER_COIN, InvestState, sbdValueCoins, WEEKLY_PROFIT_CAP } from '../lib/investMath';
 
 export type CurrencyCode = 'SBD' | 'OSD';
 
@@ -25,7 +25,7 @@ export const CURRENCIES: Record<CurrencyCode, CurrencyInfo> = {
     lightColor: colors.strawberryLight,
     available: true,
     rateLine: '1 Butter coin = 100 SBD',
-    howToGet: 'Turn Butter coins into SBD in your Invest wallet. You can always take back what you put in; profit on top comes back at up to 200 coins a week.',
+    howToGet: `Turn Butter coins into SBD in your Invest wallet. You can always take back what you put in; profit on top comes back at up to ${WEEKLY_PROFIT_CAP} coins a week.`,
   },
   OSD: {
     name: 'Osaka Dollar',
@@ -44,6 +44,14 @@ export function formatSbd(cents: number): string {
   const whole = Math.floor(cents / 100);
   const frac = String(cents % 100).padStart(2, '0');
   return `SBD ${whole.toLocaleString('en-US')}.${frac}`;
+}
+
+/** "+ 20 in Invest" when the wallet holds coins' worth of SBD, else null — shown
+ *  beside coin balances so a balance that dropped after converting doesn't read
+ *  as coins lost. */
+export function investedCoinsNote(s: InvestState): string | null {
+  const coins = sbdValueCoins(s);
+  return coins > 0 ? `+ ${coins} in Invest` : null;
 }
 
 /** Whole coins an SBD amount is worth. */

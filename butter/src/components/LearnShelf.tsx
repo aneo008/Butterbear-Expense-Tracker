@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import CardDeckSheet from './CardDeckSheet';
 import { LESSON_DECKS, LessonDeck } from '../constants/investContent';
 import { useExpenseStore } from '../store/useExpenseStore';
+import { LESSON_REWARD } from '../lib/investMath';
 import { colors, radius, fonts, cardShadow } from '../constants/theme';
 
 // v1.9.0 Invest: the Learn shelf. Any deck can be replayed; finishing one the
@@ -31,7 +32,7 @@ export default function LearnShelf({ onRewarded }: Props) {
               <Text style={styles.deckEmoji}>{d.emoji}</Text>
               <Text style={styles.deckTitle} numberOfLines={2}>{d.title}</Text>
               <Text style={[styles.deckMeta, done && styles.deckDone]}>
-                {done ? '✓ Finished' : `${d.cards.length} cards · +10 🪙`}
+                {done ? '✓ Finished' : `${d.cards.length} cards · +${LESSON_REWARD} 🪙`}
               </Text>
             </Pressable>
           );

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { INVEST_TOUR, LESSON_DECKS, JIT, unseenTourCards } from '../constants/investContent';
+import { INVEST_TOUR, LESSON_DECKS, JIT, unseenTourCards, unseenTourStages } from '../constants/investContent';
 
 describe('invest tour', () => {
   it('shows every stage-1 card to someone who has seen nothing, starting with the bunnies', () => {
@@ -9,6 +9,13 @@ describe('invest tour', () => {
   });
   it('shows nothing once stage 1 is seen', () => {
     expect(unseenTourCards([1])).toEqual([]);
+  });
+});
+
+describe('unseenTourStages', () => {
+  it('lists every stage not yet seen, so each shown stage gets marked', () => {
+    expect(unseenTourStages([])).toEqual(INVEST_TOUR.map(t => t.stage).sort((a, b) => a - b));
+    expect(unseenTourStages([1])).toEqual(INVEST_TOUR.map(t => t.stage).filter(n => n !== 1));
   });
 });
 

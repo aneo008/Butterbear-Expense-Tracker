@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { formatSbd, CURRENCIES } from '../constants/currencies';
+import { formatSbd, CURRENCIES, investedCoinsNote } from '../constants/currencies';
+import { emptyInvestState, SBD_CENTS_PER_COIN } from './investMath';
 
 describe('formatSbd', () => {
   it('formats cents with thousands separators and two decimals', () => {
@@ -15,5 +16,12 @@ describe('CURRENCIES', () => {
     expect(CURRENCIES.SBD.rateLine).toBe('1 Butter coin = 100 SBD');
     expect(CURRENCIES.OSD.available).toBe(false);
     expect(CURRENCIES.OSD.rateLine).toBe('1 OSD = 1.3 SBD (for now)');
+  });
+});
+
+describe('investedCoinsNote', () => {
+  it('says how many coins sit in Invest, so a lower balance does not read as lost coins', () => {
+    expect(investedCoinsNote(emptyInvestState())).toBeNull();
+    expect(investedCoinsNote({ ...emptyInvestState(), sbd_cents: 20 * SBD_CENTS_PER_COIN })).toBe('+ 20 in Invest');
   });
 });

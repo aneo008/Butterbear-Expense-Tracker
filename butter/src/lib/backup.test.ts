@@ -37,6 +37,11 @@ describe('invest wallet in backups', () => {
     delete snap.game_state.invest_state;
     expect(parseBackup(serializeBackup(snap)).game_state.invest_state).toBeUndefined();
   });
+  it('rejects a null invest_state', () => {
+    const snap = fullSnapshot();
+    (snap.game_state as unknown as Record<string, unknown>).invest_state = null;
+    expect(() => parseBackup(serializeBackup(snap))).toThrow(/progress \(game state\)/);
+  });
   it('rejects a non-string invest_state', () => {
     const snap = fullSnapshot();
     (snap.game_state as unknown as Record<string, unknown>).invest_state = 5;
