@@ -7,8 +7,9 @@
 // - Coins → SBD is uncapped.
 // - SBD → coins is never capped up to `net_coins_invested` (what you put in);
 //   only profit above that counts against a weekly cap (Mon–Sun, local time).
-// - After a return, principal is clamped to what the remaining SBD is worth, so a
-//   loss can't later come back as uncapped "principal".
+// - `net_coins_invested` is exactly coins in − coins out (never below 0). Only the
+//   part of a return above it is profit, so lifetime profit is what's capped; a
+//   loss that later recovers comes back as principal, not as capped profit.
 import { isoToDate, dateToISO, addDaysISO } from './date';
 
 export const SBD_CENTS_PER_COIN = 10_000;
@@ -109,13 +110,12 @@ export function returnCoinsOut(s: InvestState, coins: number, today: string): Co
   const principalPart = Math.min(coins, s.net_coins_invested);
   const profitPart = coins - principalPart;
   const sbd_cents = s.sbd_cents - coins * SBD_CENTS_PER_COIN;
-  const remainingValue = Math.floor(sbd_cents / SBD_CENTS_PER_COIN);
   return {
     ok: true,
     state: {
       ...parseInvestState(JSON.stringify(s)),
       sbd_cents,
-      net_coins_invested: Math.min(s.net_coins_invested - principalPart, remainingValue),
+      net_coins_invested: s.net_coins_invested - principalPart,
       cap_week: week,
       profit_returned_week: usedThisWeek + profitPart,
     },

@@ -69,12 +69,24 @@ describe('coins out', () => {
     expect(returnAllowance(next, '2026-12-28')).toEqual({ freeCoins: 0, profitLeft: 200, maxCoins: 200 });
   });
 
-  it('clamps principal to remaining value after a return', () => {
+  it('keeps principal as coins in minus coins out after returning at a loss', () => {
+    // Put in 1000, value drops to 500, take back 200: 800 of what you put in is still yours.
     const s = state({ sbd_cents: coinsWorth(500), net_coins_invested: 1000 });
     expect(returnAllowance(s, '2026-12-21').maxCoins).toBe(500);
     const next = okState(returnCoinsOut(s, 200, '2026-12-21'));
     expect(sbdValueCoins(next)).toBe(300);
-    expect(next.net_coins_invested).toBe(300);
+    expect(next.net_coins_invested).toBe(800);
+    expect(next.profit_returned_week).toBe(0);
+  });
+
+  it('lets you take back all you put in once a loss recovers', () => {
+    // ...then the price recovers so the 300 left is worth 1000 again.
+    const recovered = state({ sbd_cents: coinsWorth(1000), net_coins_invested: 800 });
+    expect(returnAllowance(recovered, '2026-12-21')).toEqual({ freeCoins: 800, profitLeft: 200, maxCoins: 1000 });
+    const next = okState(returnCoinsOut(recovered, 1000, '2026-12-21'));
+    // Lifetime: in 1000, out 200 + 1000 = 1200 → exactly 200 of profit, counted against the cap.
+    expect(next.profit_returned_week).toBe(200);
+    expect(next.net_coins_invested).toBe(0);
   });
 
   it('rejects bad amounts out', () => {

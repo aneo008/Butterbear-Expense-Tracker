@@ -23,9 +23,8 @@ alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
   Singapore dollar; OSD (Osaka Dollar, a yellow bunny) stands in for the US dollar and arrives
   with brokers. Tap any bunny badge to see what it stands for (`CurrencySheet`).
 - ✨ **Coins ↔ SBD at 1 coin = 100 SBD.** Converting in is uncapped. Taking coins back is never
-  capped up to what you put in; only profit on top is capped at 200 coins a week (Mon–Sun).
-  After a return, the free-to-return amount is clamped to what the SBD is still worth, so a loss
-  can't later come back as uncapped profit. The rules live in one pure module,
+  capped up to what you put in (coins in − coins out); only profit on top is capped at 200
+  coins a week (Mon–Sun). The rules live in one pure module,
   `src/lib/investMath.ts`.
 - ✨ **Invest tour and Learn shelf.** A replayable tour (the `?` button) and three lesson decks —
   Money in Invest, Investing vs saving, Only invest what you can leave alone — each paying
