@@ -34,7 +34,7 @@ alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
   conversion is a single write and backups / restore carry it with no format change (backup
   version stays 1; older backups restore as an empty wallet). Native gains the column and the
   same queries.
-- 🎨 Bunny art is a placeholder, to be redrawn from reference art.
+- 🎨 Bunny art drawn as SVG from reference images (`design/bunnies-*-reference.png`).
 
 ---
 
