@@ -26,3 +26,20 @@ describe('parseBackup', () => {
     expect(() => parseBackup('{oops')).toThrow("This file isn't valid JSON.");
   });
 });
+
+describe('invest wallet in backups', () => {
+  it('round-trips the wallet', () => {
+    const snap = fullSnapshot();
+    expect(parseBackup(serializeBackup(snap)).game_state.invest_state).toBe(snap.game_state.invest_state);
+  });
+  it('accepts a backup with no invest_state', () => {
+    const snap = fullSnapshot();
+    delete snap.game_state.invest_state;
+    expect(parseBackup(serializeBackup(snap)).game_state.invest_state).toBeUndefined();
+  });
+  it('rejects a non-string invest_state', () => {
+    const snap = fullSnapshot();
+    (snap.game_state as unknown as Record<string, unknown>).invest_state = 5;
+    expect(() => parseBackup(serializeBackup(snap))).toThrow(/progress \(game state\)/);
+  });
+});
