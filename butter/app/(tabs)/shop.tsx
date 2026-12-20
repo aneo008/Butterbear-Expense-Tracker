@@ -72,8 +72,9 @@ export default function ShopScreen() {
         <LandingCard
           icon="📈"
           title="Invest"
-          subtitle="Put your coins to work — coming in a future update"
-          active={false}
+          subtitle="Learn investing with pretend money"
+          active
+          onPress={() => router.push('/invest' as any)}
         />
       </ScrollView>
     </SafeAreaView>

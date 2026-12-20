@@ -1,0 +1,168 @@
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, SafeAreaView, Pressable, ScrollView } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useExpenseStore } from '../src/store/useExpenseStore';
+import { backOrHome } from '../src/lib/nav';
+import { returnAllowance, sbdValueCoins } from '../src/lib/investMath';
+import { todayISO } from '../src/lib/date';
+import { unseenTourCards, allTourCards, JIT, LESSON_DECKS, Card } from '../src/constants/investContent';
+import CurrencyBadge from '../src/components/CurrencyBadge';
+import InvestConvertSheet from '../src/components/InvestConvertSheet';
+import CardDeckSheet from '../src/components/CardDeckSheet';
+import LearnShelf from '../src/components/LearnShelf';
+import { colors, radius, fonts, cardShadow } from '../src/constants/theme';
+
+// v1.9.0 Invest — the wallet. Opened from the Shop's Invest card (a stack route,
+// not a 5th tab). Design: docs/superpowers/specs/2026-12-20-v1.9-invest-design.md
+
+type Deck = { cards: Card[]; kind: 'tour' | 'replay' | 'jit'; deckId?: string };
+
+export default function InvestScreen() {
+  const router = useRouter();
+  const { gameState, investState, markInvestSeen, finishLessonDeck } = useExpenseStore();
+  const [convert, setConvert] = useState<'in' | 'out' | null>(null);
+  const [deck, setDeck] = useState<Deck | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // First open: the tour cards not yet seen, once.
+  useEffect(() => {
+    const cards = unseenTourCards(investState.tour_seen);
+    if (!cards.length) return;
+    const t = setTimeout(() => setDeck({ cards, kind: 'tour' }), 600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const closeDeck = (finished: boolean) => {
+    if (deck?.kind === 'tour') {
+      // Mark every stage whose cards were shown.
+      [1].forEach(stage => markInvestSeen('tour', stage));
+    }
+    if (deck?.kind === 'jit' && finished && deck.deckId) {
+      const paid = finishLessonDeck(deck.deckId);
+      if (paid > 0) setToast(`+${paid} 🪙 for finishing a lesson`);
+    }
+    setDeck(null);
+  };
+
+  const onConverted = (direction: 'in' | 'out', coins: number) => {
+    setToast(direction === 'in' ? `🪙 ${coins} → SBD` : `🪙 ${coins} back to your coins`);
+    if (direction === 'in' && !investState.jit_seen.includes('first_coins_in')) {
+      const d = LESSON_DECKS.find(x => x.id === JIT.first_coins_in);
+      markInvestSeen('jit', 'first_coins_in');
+      if (d) setTimeout(() => setDeck({ cards: d.cards, kind: 'jit', deckId: d.id }), 400);
+    }
+  };
+
+  const allowance = returnAllowance(investState, todayISO());
+  const worth = sbdValueCoins(investState);
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Pressable onPress={() => backOrHome(router)} hitSlop={8} accessibilityLabel="back">
+            <Text style={styles.back}>‹ Shop</Text>
+          </Pressable>
+          <Text style={styles.heading}>Invest</Text>
+          <Pressable
+            onPress={() => setDeck({ cards: allTourCards(), kind: 'replay' })}
+            hitSlop={8}
+            style={styles.help}
+            accessibilityLabel="invest-tour-replay"
+          >
+            <Text style={styles.helpText}>?</Text>
+          </Pressable>
+        </View>
+
+        {/* SBD wallet */}
+        <View style={styles.wallet}>
+          <Text style={styles.label}>Your wallet</Text>
+          <CurrencyBadge currency="SBD" cents={investState.sbd_cents} textStyle={styles.balance} iconSize={30} />
+          <Text style={styles.worth}>= 🪙 {worth} · you have 🪙 {gameState.coins} to convert</Text>
+
+          <View style={styles.actions}>
+            <Pressable
+              style={[styles.action, gameState.coins <= 0 && styles.actionOff]}
+              onPress={gameState.coins > 0 ? () => setConvert('in') : undefined}
+              accessibilityLabel="convert-in"
+            >
+              <Text style={styles.actionText}>Coins → SBD</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.action, styles.actionGhost, allowance.maxCoins <= 0 && styles.actionOff]}
+              onPress={allowance.maxCoins > 0 ? () => setConvert('out') : undefined}
+              accessibilityLabel="convert-out"
+            >
+              <Text style={styles.actionText}>SBD → coins</Text>
+            </Pressable>
+          </View>
+          <Text style={styles.rule}>
+            Free to return: 🪙 {allowance.freeCoins} · Profit allowance left this week: 🪙 {allowance.profitLeft}
+          </Text>
+        </View>
+
+        {/* OSD — not yet */}
+        <View style={styles.osd}>
+          <CurrencyBadge currency="OSD" label="OSD · arrives with brokers" />
+        </View>
+
+        <Text style={styles.section}>Learn</Text>
+        <LearnShelf onRewarded={coins => setToast(`+${coins} 🪙 for finishing a lesson`)} />
+
+        <Text style={styles.footer}>Practice with pretend money. Nothing here is financial advice.</Text>
+      </ScrollView>
+
+      {toast && (
+        <View style={styles.toast} pointerEvents="none">
+          <Text style={styles.toastText}>{toast}</Text>
+        </View>
+      )}
+
+      <InvestConvertSheet
+        direction={convert ?? 'in'}
+        visible={convert !== null}
+        onClose={() => setConvert(null)}
+        onConverted={onConverted}
+      />
+      <CardDeckSheet
+        cards={deck?.cards ?? []}
+        visible={deck !== null}
+        onFinish={() => closeDeck(true)}
+        onClose={() => closeDeck(false)}
+        finishLabel={deck?.kind === 'tour' ? "Let's go!" : 'Done'}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.bgCream },
+  scroll: { paddingHorizontal: 20, paddingBottom: 40 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 16 },
+  back: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.textSoft, minWidth: 60 },
+  heading: { fontFamily: fonts.display, fontSize: 28, color: colors.textBrown },
+  help: { minWidth: 60, alignItems: 'flex-end' },
+  helpText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.textBrown, width: 30, height: 30, lineHeight: 30, textAlign: 'center', borderRadius: 15, backgroundColor: colors.bgCard, overflow: 'hidden' },
+  wallet: { backgroundColor: colors.bgCard, borderRadius: radius.xl, padding: 20, gap: 8, ...cardShadow },
+  label: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.textSoft, textTransform: 'uppercase', letterSpacing: 0.3 },
+  balance: { fontFamily: fonts.display, fontSize: 24 },
+  worth: { fontFamily: fonts.body, fontSize: 13, color: colors.textSoft },
+  actions: { flexDirection: 'row', gap: 10, marginTop: 6 },
+  action: { flex: 1, backgroundColor: colors.butter, borderRadius: radius.pill, paddingVertical: 12, alignItems: 'center' },
+  actionGhost: { backgroundColor: colors.bgCream },
+  actionOff: { opacity: 0.4 },
+  actionText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.textBrown },
+  rule: { fontFamily: fonts.body, fontSize: 12, color: colors.textSoft, marginTop: 2 },
+  osd: { marginTop: 14, opacity: 0.8 },
+  section: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.textSoft, textTransform: 'uppercase', letterSpacing: 0.3, marginTop: 24, marginBottom: 8 },
+  footer: { fontFamily: fonts.body, fontSize: 12, color: colors.textSoft, textAlign: 'center', marginTop: 28 },
+  toast: { position: 'absolute', bottom: 40, alignSelf: 'center', backgroundColor: colors.textBrown, borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 10 },
+  toastText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.bgCream },
+});
