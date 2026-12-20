@@ -17,6 +17,18 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.9.0',
+    pass: 'Phase 9',
+    title: 'Meet the bunnies',
+    date: '2026-12-20',
+    items: [
+      { tag: 'new', text: 'Invest is open! Find it in the Shop — a place to learn investing with pretend money.' },
+      { tag: 'new', text: 'Meet the Strawberry bunny 🍓: turn Butter coins into SBD, pretend money that stands in for the Singapore dollar (1 coin = 100 SBD). Tap a bunny any time to see what it stands for.' },
+      { tag: 'new', text: 'You can always take back the coins you put in. Only profit on top comes back slowly — up to 200 coins a week.' },
+      { tag: 'new', text: 'A short Invest tour (tap ? to replay it) and lessons on the Learn shelf — finish one for +10 coins the first time.' },
+    ],
+  },
+  {
     version: '1.8.0',
     pass: 'Phase 8',
     title: 'Your data, safer',

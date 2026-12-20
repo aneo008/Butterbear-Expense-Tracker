@@ -12,6 +12,33 @@ Everything that has shipped, **newest first**. What is planned next lives in
 
 ---
 
+## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0` shipped; prices, brokers and learn stages to come)*
+Learn investing with pretend money earned by logging. Shipped in stages so each one is useful
+alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
+
+### `v1.9.0` — Meet the bunnies *(2026-12-20)*
+- ✨ **The Shop's Invest card is open.** It leads to a new `/invest` wallet screen (a stack
+  route, not a 5th tab).
+- ✨ **Two pretend currencies.** SBD (Strawberry Dollar, a pink bunny) stands in for the
+  Singapore dollar; OSD (Osaka Dollar, a yellow bunny) stands in for the US dollar and arrives
+  with brokers. Tap any bunny badge to see what it stands for (`CurrencySheet`).
+- ✨ **Coins ↔ SBD at 1 coin = 100 SBD.** Converting in is uncapped. Taking coins back is never
+  capped up to what you put in; only profit on top is capped at 200 coins a week (Mon–Sun).
+  After a return, the free-to-return amount is clamped to what the SBD is still worth, so a loss
+  can't later come back as uncapped profit. The rules live in one pure module,
+  `src/lib/investMath.ts`.
+- ✨ **Invest tour and Learn shelf.** A replayable tour (the `?` button) and three lesson decks —
+  Money in Invest, Investing vs saving, Only invest what you can leave alone — each paying
+  +10 coins the first time it's finished. The "leave it alone" deck also shows once, the first
+  time you convert coins in.
+- 🔧 **Storage.** The wallet is one JSON string, `game_state.invest_state`, beside `coins`, so a
+  conversion is a single write and backups / restore carry it with no format change (backup
+  version stays 1; older backups restore as an empty wallet). Native gains the column and the
+  same queries.
+- 🎨 Bunny art is a placeholder, to be redrawn from reference art.
+
+---
+
 ## Phase 8 — Trust & durability · `v1.8` *(◑ Now list shipped in `v1.8.0`; Next list open)*
 Butter is web-first (decided 2026-11-12), and all three past data-loss incidents came from how the
 web build saves and loads. This release closes the two remaining silent paths and puts a gate in

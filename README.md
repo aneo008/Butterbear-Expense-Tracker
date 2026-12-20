@@ -12,7 +12,7 @@ phone's home screen.
 
 ## Status
 
-**`v1.7.3`** (released 2026-08-30). Butter is **web-first**: the web build is the product, and
+**`v1.9.0`** (released 2026-12-20). Butter is **web-first**: the web build is the product, and
 the native iOS/Android build is parked and has never been run on a device. See
 [`docs/ROADMAP.md`](docs/ROADMAP.md) for what's next and
 [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for everything shipped.
@@ -30,6 +30,9 @@ What it does today:
   a launch reminder for payments due within 3 days.
 - **Gamification** — coins and a streak multiplier, claimable milestone gifts, a 14-item shop
   and a changing room to dress Butter up.
+- **Invest** — learn investing with pretend money: turn coins into SBD (a bunny currency that
+  stands in for the Singapore dollar) and back, with a replayable tour and lessons. Prices,
+  brokers and trading arrive in later `v1.9` updates.
 - **Your data** — CSV export, full JSON backup, and restore (merge or replace).
 - **Onboarding** — a guided tour for new users and a "What's New" popup after each update.
 
