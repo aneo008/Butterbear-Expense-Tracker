@@ -75,7 +75,7 @@ export default function CoinSheet({ visible, onClose }: Props) {
 
           {/* Why the limit grows */}
           <Text style={styles.limitLine}>
-            Daily limit = {DAILY_BASE_CAP} × ×{mult} = {cap}
+            Daily limit = {DAILY_BASE_CAP} × {mult} = {cap}
           </Text>
           <Text style={styles.hint}>Build your streak → higher multiplier → higher limit.</Text>
           {investNote && (

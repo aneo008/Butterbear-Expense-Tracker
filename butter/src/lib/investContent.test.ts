@@ -15,7 +15,7 @@ describe('invest tour', () => {
 describe('unseenTourStages', () => {
   it('lists every stage not yet seen, so each shown stage gets marked', () => {
     expect(unseenTourStages([])).toEqual(INVEST_TOUR.map(t => t.stage).sort((a, b) => a - b));
-    expect(unseenTourStages([1])).toEqual(INVEST_TOUR.map(t => t.stage).filter(n => n !== 1));
+    expect(unseenTourStages([1])).toEqual(INVEST_TOUR.map(t => t.stage).filter(n => n !== 1).sort((a, b) => a - b));
   });
 });
 
@@ -47,7 +47,7 @@ describe('before you invest', () => {
     const text = deck.cards.map(c => c.body).join(' ');
     expect(text).toMatch(/insurance/);
     expect(text).toMatch(/3 to 6 months/);
-    expect(text).toMatch(/credit card/);
+    expect(text).toMatch(/credit card/i);
   });
   it('leave-it-alone opens with the leave-it-untouched rule', () => {
     const deck = LESSON_DECKS.find(d => d.id === 'leave-it-alone')!;

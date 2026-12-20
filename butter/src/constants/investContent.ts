@@ -5,6 +5,8 @@
 // stock or broker picks. Every lesson deck lists the sources its facts rest on.
 // The copy guard in src/lib/investContent.test.ts enforces the worst words.
 
+import { LESSON_REWARD, WEEKLY_PROFIT_CAP } from '../lib/investMath';
+
 export type Card = { emoji: string; title: string; body: string };
 export type TourStage = { stage: number; cards: Card[] };
 export type LessonDeck = {
@@ -15,8 +17,6 @@ export type LessonDeck = {
   cards: Card[];
   sources: string[];
 };
-
-import { LESSON_REWARD, WEEKLY_PROFIT_CAP } from '../lib/investMath';
 
 const DESIGN_DOC =
   'https://github.com/aneo008/Butterbear-Expense-Tracker/blob/main/docs/superpowers/specs/2026-12-20-v1.9-invest-design.md';
@@ -94,9 +94,9 @@ export const LESSON_DECKS: LessonDeck[] = [
     title: 'Before you invest',
     cards: [
       // MoneySense, What is investing? (all three cards)
-      { emoji: '🧾', title: 'Cover the basics first', body: 'Before investing, make sure you have money for daily costs, an emergency fund and basic insurance.' },
-      { emoji: '🛟', title: 'How big an emergency fund?', body: 'A common guide: 3 to 6 months of your expenses. Multiply your monthly spending by 3 and by 6, and build up that much before investing.' },
-      { emoji: '💳', title: 'High-interest debt first', body: 'Clear high-interest debt, like credit card balances and personal loans, first. No investment reliably beats a 20%+ interest rate.' },
+      { emoji: '🧾', title: 'Cover the basics first', body: 'Many people make sure they have money for daily costs, an emergency fund and basic insurance before they invest.' },
+      { emoji: '🛟', title: 'How big an emergency fund?', body: 'Many guides suggest an emergency fund of 3 to 6 months of expenses — your monthly spending times 3, up to times 6.' },
+      { emoji: '💳', title: 'High-interest debt', body: 'Credit card balances and personal loans can charge 20% interest or more — and no investment reliably earns that much.' },
     ],
     sources: [MONEYSENSE_WHAT_IS_INVESTING],
   },

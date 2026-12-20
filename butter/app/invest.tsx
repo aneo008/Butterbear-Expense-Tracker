@@ -25,7 +25,13 @@ export default function InvestScreen() {
   // Direction is kept apart from open/closed so a closing sheet keeps its own title.
   const [convertDir, setConvertDir] = useState<'in' | 'out'>('in');
   const [convertOpen, setConvertOpen] = useState(false);
-  const openConvert = (dir: 'in' | 'out') => { setConvertDir(dir); setConvertOpen(true); };
+  const openConvert = (dir: 'in' | 'out') => {
+    // Converting first means no automatic tour on top of the sheet this visit
+    // (it stays unseen, so it shows next time).
+    if (tourTimer.current) { clearTimeout(tourTimer.current); tourTimer.current = null; }
+    setConvertDir(dir);
+    setConvertOpen(true);
+  };
   // Pending delayed openings (auto-tour, just-in-time lesson); cleared on leave.
   const tourTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const jitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,7 +80,10 @@ export default function InvestScreen() {
     if (direction === 'in' && !investState.jit_seen.includes('first_coins_in')) {
       const d = LESSON_DECKS.find(x => x.id === JIT.first_coins_in);
       // Marked seen when it closes (closeDeck), so leaving first doesn't lose it.
-      if (d) jitTimer.current = setTimeout(() => setDeck({ cards: d.cards, kind: 'jit', deckId: d.id, jit: 'first_coins_in' }), 400);
+      if (jitTimer.current) clearTimeout(jitTimer.current);
+      // Never replaces a deck that's already open: it then stays unseen and
+      // shows on a later coins-in.
+      if (d) jitTimer.current = setTimeout(() => setDeck(cur => cur ?? { cards: d.cards, kind: 'jit', deckId: d.id, jit: 'first_coins_in' }), 400);
     }
   };
 
@@ -150,6 +159,7 @@ export default function InvestScreen() {
         onConverted={onConverted}
       />
       <CardDeckSheet
+        key={deck ? `${deck.kind}-${deck.deckId ?? ''}` : 'none'}
         cards={deck?.cards ?? []}
         visible={deck !== null}
         onFinish={() => closeDeck(true)}
