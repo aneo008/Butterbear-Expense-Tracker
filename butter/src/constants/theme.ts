@@ -14,6 +14,11 @@ export const colors = {
   textSoft: '#9C8772',
   warnSoft: '#E8A87C',
   hairline: '#E3C49A44',
+  // v1.9.0 Invest bunnies
+  strawberry: '#F6B7C4',
+  strawberryLight: '#FCE3E8',
+  osaka: '#F9D96B',
+  osakaLight: '#FDF0C2',
 };
 
 export const radius = {
