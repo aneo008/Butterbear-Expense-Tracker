@@ -22,15 +22,29 @@ describe('lesson decks', () => {
       expect(d.sources.some(s => s.startsWith('https://'))).toBe(true);
     }
   });
-  it('include the three v1.9.0 decks', () => {
+  it('include the v1.9.0 decks', () => {
     expect(LESSON_DECKS.map(d => d.id)).toEqual(
-      expect.arrayContaining(['money-in-invest', 'investing-vs-saving', 'leave-it-alone'])
+      expect.arrayContaining(['money-in-invest', 'investing-vs-saving', 'before-you-invest', 'leave-it-alone'])
     );
   });
   it('just-in-time triggers name existing decks', () => {
     for (const id of Object.values(JIT)) {
       expect(LESSON_DECKS.some(d => d.id === id)).toBe(true);
     }
+  });
+});
+
+describe('before you invest', () => {
+  it('covers daily costs and insurance, a 3–6 month emergency fund and high-interest debt', () => {
+    const deck = LESSON_DECKS.find(d => d.id === 'before-you-invest')!;
+    const text = deck.cards.map(c => c.body).join(' ');
+    expect(text).toMatch(/insurance/);
+    expect(text).toMatch(/3 to 6 months/);
+    expect(text).toMatch(/credit card/);
+  });
+  it('leave-it-alone opens with the leave-it-untouched rule', () => {
+    const deck = LESSON_DECKS.find(d => d.id === 'leave-it-alone')!;
+    expect(deck.cards[0].body).toMatch(/leave alone for as long as you plan to invest/);
   });
 });
 

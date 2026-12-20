@@ -26,14 +26,16 @@ alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
   capped up to what you put in (coins in − coins out); only profit on top is capped at 200
   coins a week (Mon–Sun). The rules live in one pure module,
   `src/lib/investMath.ts`.
-- ✨ **Invest tour and Learn shelf.** A replayable tour (the `?` button) and three lesson decks —
-  Money in Invest, Investing vs saving, Only invest what you can leave alone — each paying
-  +10 coins the first time it's finished. The "leave it alone" deck also shows once, the first
+- ✨ **Invest tour and Learn shelf.** A replayable tour (the `?` button) and four lesson decks —
+  Money in Invest, Investing vs saving, Before you invest, Only invest what you can leave alone —
+  each paying +10 coins the first time it's finished. The "leave it alone" deck also shows once, the first
   time you convert coins in.
 - 🔧 **Storage.** The wallet is one JSON string, `game_state.invest_state`, beside `coins`, so a
   conversion is a single write and backups / restore carry it with no format change (backup
   version stays 1; older backups restore as an empty wallet). Native gains the column and the
   same queries.
+- 🔎 Lesson cards checked word for word against MoneySense and Investor.gov (2026-12-20) and
+  reworded to stay inside what each page says.
 - 🎨 Bunny art drawn as SVG from reference images (`design/bunnies-*-reference.png`).
 
 ---

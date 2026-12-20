@@ -86,11 +86,26 @@ export const LESSON_DECKS: LessonDeck[] = [
     sources: [INVESTOR_GOV_RAINY_DAY, MONEYSENSE_WHAT_IS_INVESTING, INVESTOR_GOV_INTRO],
   },
   {
+    id: 'before-you-invest',
+    stage: 1,
+    emoji: '🧰',
+    title: 'Before you invest',
+    cards: [
+      // MoneySense, What is investing? (all three cards)
+      { emoji: '🧾', title: 'Cover the basics first', body: 'Before investing, make sure you have money for daily costs, an emergency fund and basic insurance.' },
+      { emoji: '🛟', title: 'How big an emergency fund?', body: 'A common guide: 3 to 6 months of your expenses. Multiply your monthly spending by 3 and by 6, and build up that much before investing.' },
+      { emoji: '💳', title: 'High-interest debt first', body: 'Clear high-interest debt, like credit card balances and personal loans, first. No investment reliably beats a 20%+ interest rate.' },
+    ],
+    sources: [MONEYSENSE_WHAT_IS_INVESTING],
+  },
+  {
     id: 'leave-it-alone',
     stage: 1,
     emoji: '🌳',
     title: 'Only invest what you can leave alone',
     cards: [
+      // MoneySense, What is investing?
+      { emoji: '🌳', title: 'Leave it to grow', body: 'Only invest money you can leave alone for as long as you plan to invest.' },
       // MoneySense, What is investing?
       { emoji: '🎢', title: 'Investments can fall', body: 'Investments can fall in value. In some cases, you could lose everything you put in.' },
       // Investor.gov, Gauge Your Risk Tolerance
