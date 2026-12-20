@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { InvestState, ConvertResult, emptyInvestState } from '../lib/investMath';
 import { Category } from '../constants/categories';
 import {
   Expense,
@@ -20,6 +21,11 @@ import {
   equipItem as equipItemQuery,
   unequipItem as unequipItemQuery,
   equipLook as equipLookQuery,
+  getInvestState,
+  investCoinsIn as investCoinsInQuery,
+  investCoinsOut as investCoinsOutQuery,
+  finishLessonDeck as finishLessonDeckQuery,
+  markInvestSeen as markInvestSeenQuery,
   devSetGameState as devSetGameStateQuery,
   devResetAll as devResetAllQuery,
   getSnapshot,
@@ -140,6 +146,7 @@ type ExpenseStore = {
   incomeOverrides: IncomeOverride[]; // v1.5.6: per-month keyed-in income
   allocationHistory: AllocationHistoryRow[]; // v1.5.9: recorded historical actuals (record-only)
   allocationAmountHistory: AllocationAmountHistoryRow[]; // v1.6.5: effective-dated amount/percent changes (feeds budget math)
+  investState: InvestState; // v1.9.0: Invest wallet, tour/lesson progress
   isAddSheetOpen: boolean;
   editingExpense: Expense | null;
   // Bumped on every data mutation so screens that query SQLite directly
@@ -170,6 +177,11 @@ type ExpenseStore = {
   equipItem: (itemId: string, slot: Slot) => void;
   unequipItem: (slot: Slot) => void;
   equipLook: (equipped: EquippedMap) => void;
+  // v1.9.0 Invest actions
+  investCoinsIn: (coins: number) => ConvertResult;
+  investCoinsOut: (coins: number) => ConvertResult;
+  finishLessonDeck: (deckId: string) => number;
+  markInvestSeen: (kind: 'tour' | 'jit', key: number | string) => void;
   // Phase 5: budget actions
   setIncome: (value: number | null) => void;
   addAllocation: (fields: Omit<Allocation, 'id'>) => string;
@@ -222,6 +234,7 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
   incomeOverrides: [],
   allocationHistory: [],
   allocationAmountHistory: [],
+  investState: emptyInvestState(),
   isAddSheetOpen: false,
   editingExpense: null,
   dataVersion: 0,
@@ -244,7 +257,8 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
     const incomeOverrides = getIncomeOverrides();
     const allocationHistory = getAllocationHistory();
     const allocationAmountHistory = getAllocationAmountHistory();
-    set({ expenses, todayTotal, categories, gameState, ownedItems, equippedItems, income, allocations, allocationGroups, salaryHistory, incomeEvents, incomeOverrides, allocationHistory, allocationAmountHistory, dataVersion: get().dataVersion + 1 });
+    const investState = getInvestState();
+    set({ expenses, todayTotal, categories, gameState, ownedItems, equippedItems, income, allocations, allocationGroups, salaryHistory, incomeEvents, incomeOverrides, allocationHistory, allocationAmountHistory, investState, dataVersion: get().dataVersion + 1 });
   },
 
   addExpense: (expense) => {
@@ -286,6 +300,27 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
   openAddSheet: () => set({ isAddSheetOpen: true, editingExpense: null }),
   openEditSheet: (expense) => set({ isAddSheetOpen: true, editingExpense: expense }),
   closeAddSheet: () => set({ isAddSheetOpen: false }),
+
+  // v1.9.0 Invest — same pattern as the wardrobe: persist, then refresh on success.
+  investCoinsIn: (coins) => {
+    const r = investCoinsInQuery(coins);
+    if (r.ok) get().loadData();
+    return r;
+  },
+  investCoinsOut: (coins) => {
+    const r = investCoinsOutQuery(coins, todayISO());
+    if (r.ok) get().loadData();
+    return r;
+  },
+  finishLessonDeck: (deckId) => {
+    const paid = finishLessonDeckQuery(deckId);
+    if (paid > 0) get().loadData();
+    return paid;
+  },
+  markInvestSeen: (kind, key) => {
+    markInvestSeenQuery(kind, key);
+    get().loadData();
+  },
 
   // Phase 4: wardrobe actions — each persists via the query then refreshes store
   buyItem: (itemId, price) => {
