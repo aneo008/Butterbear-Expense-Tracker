@@ -18,9 +18,13 @@ export type LessonDeck = {
 
 const DESIGN_DOC =
   'https://github.com/aneo008/Butterbear-Expense-Tracker/blob/main/docs/superpowers/specs/2026-12-20-v1.9-invest-design.md';
+// Sources checked word for word against the live pages on 2026-12-20 (fact-check
+// doc: https://claude.ai/artifact/LG4tNbEGj8H958japuPCpg). Each card stays inside
+// what its page says. Re-check them when a deck's wording changes.
 const MONEYSENSE_WHAT_IS_INVESTING = 'https://www.moneysense.gov.sg/investments/what-is-investing/';
-const INVESTOR_GOV_SAVE_AND_INVEST = 'https://www.investor.gov/introduction-investing/investing-basics/save-and-invest';
-const INVESTOR_GOV_EMERGENCY_FUND = 'https://www.investor.gov/introduction-investing/investing-basics/glossary/emergency-fund';
+const INVESTOR_GOV_INTRO = 'https://www.investor.gov/introduction-investing';
+const INVESTOR_GOV_RAINY_DAY = 'https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/save-rainy-day';
+const INVESTOR_GOV_RISK_TOLERANCE = 'https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/gauge-your-risk-tolerance';
 
 export const INVEST_TOUR: TourStage[] = [
   {
@@ -70,12 +74,16 @@ export const LESSON_DECKS: LessonDeck[] = [
     emoji: '🐷',
     title: 'Investing vs saving',
     cards: [
-      { emoji: '🏦', title: 'Saving', body: 'Saving keeps money safe and ready for things you\'ll need soon — and for surprises, like a broken phone.' },
-      { emoji: '🌱', title: 'Investing', body: 'Investing puts money into things like shares of companies, to try to grow it over many years.' },
-      { emoji: '⚖️', title: 'More growth, more risk', body: 'Investing usually aims to grow more than a bank savings account. But every investment has risk — you can lose some or even all of what you put in.' },
-      { emoji: '🧺', title: 'Both have a job', body: 'Many people keep savings for short-term needs and emergencies, and invest money meant for goals that are years away.' },
+      // Investor.gov, Save for a Rainy Day
+      { emoji: '🏦', title: 'Saving', body: 'Savings are kept somewhere safe that you can get to at any time. Many people save enough to cover an emergency, like losing a job.' },
+      // MoneySense, What is investing?
+      { emoji: '🌱', title: 'Investing', body: 'Investing means putting money into things like shares, bonds or funds that can grow over time. You take on some risk for the chance of higher returns.' },
+      // MoneySense, What is investing?
+      { emoji: '⚖️', title: 'More growth, more risk', body: 'Investments generally earn more than a bank deposit. But every investment has risk — you can lose some or even all of what you put in.' },
+      // Investor.gov, Introduction to Investing
+      { emoji: '🧺', title: 'Both have a job', body: 'A savings account suits short-term goals and an emergency fund. Investing suits goals that are many years away.' },
     ],
-    sources: [MONEYSENSE_WHAT_IS_INVESTING, INVESTOR_GOV_SAVE_AND_INVEST],
+    sources: [INVESTOR_GOV_RAINY_DAY, MONEYSENSE_WHAT_IS_INVESTING, INVESTOR_GOV_INTRO],
   },
   {
     id: 'leave-it-alone',
@@ -83,12 +91,15 @@ export const LESSON_DECKS: LessonDeck[] = [
     emoji: '🌳',
     title: 'Only invest what you can leave alone',
     cards: [
-      { emoji: '🎢', title: 'Prices go up and down', body: 'Investments can drop in value — sometimes a lot, and sometimes for a long time.' },
-      { emoji: '⏰', title: 'Needing it soon is the trap', body: 'If you might need the money soon, you could be forced to sell while prices are down.' },
-      { emoji: '🛟', title: 'Emergencies first', body: 'An emergency fund is money kept aside, often in a savings account, for unexpected costs. It means you won\'t have to sell investments in a hurry.' },
-      { emoji: '🧸', title: 'Practise here first', body: 'In Butter it\'s all pretend, so it\'s a safe place to feel the ups and downs before ever using real money.' },
+      // MoneySense, What is investing?
+      { emoji: '🎢', title: 'Investments can fall', body: 'Investments can fall in value. In some cases, you could lose everything you put in.' },
+      // Investor.gov, Gauge Your Risk Tolerance
+      { emoji: '⏰', title: 'Needing it soon is the trap', body: "If you need the money within about five years, risky investments may not suit you. When it's time to sell, prices could be down and you may take a loss." },
+      // Investor.gov, Introduction to Investing + MoneySense, What is investing?
+      { emoji: '🛟', title: 'Emergencies first', body: "A savings account is a good place for an emergency fund — money for unexpected costs. Keeping it separate lets your investments grow undisturbed, so you're less likely to sell at a loss when markets are down." },
+      { emoji: '🧸', title: 'Practise here first', body: "In Butter it's all pretend, so it's a safe place to feel the ups and downs before ever using real money." },
     ],
-    sources: [INVESTOR_GOV_SAVE_AND_INVEST, INVESTOR_GOV_EMERGENCY_FUND, MONEYSENSE_WHAT_IS_INVESTING],
+    sources: [MONEYSENSE_WHAT_IS_INVESTING, INVESTOR_GOV_RISK_TOLERANCE, INVESTOR_GOV_INTRO],
   },
 ];
 
