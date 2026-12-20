@@ -22,6 +22,9 @@ import {
   StorageStatus,
 } from './types';
 import { Slot, EquippedMap } from '../constants/storeItems';
+import {
+  InvestState, ConvertResult, parseInvestState, convertCoinsIn, returnCoinsOut, LESSON_REWARD,
+} from '../lib/investMath';
 
 export type { StorageStatus, Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
 
@@ -55,6 +58,7 @@ function defaultGameState(): GameStateFull {
     owned_items: '[]',
     equipped_items: '{}',
     story_progress: 0,
+    invest_state: '{}',
   };
 }
 
@@ -940,6 +944,7 @@ export function devResetAll(preserveMetaKeys: string[] = []): void {
   db.game_state.pending_chests = '[]';
   db.game_state.owned_items = '[]';
   db.game_state.equipped_items = '{}';
+  db.game_state.invest_state = '{}';
   persist();
 }
 
@@ -1020,4 +1025,58 @@ export function equipLook(look: EquippedMap): void {
   resync();
   db.game_state.equipped_items = JSON.stringify(look);
   persist();
+}
+
+// ---------------------------------------------------------------------------
+// v1.9.0 Invest: wallet (coins ↔ SBD), lesson rewards, seen-flags.
+// The rules live in src/lib/investMath.ts; these only load, apply and persist.
+// NOTE: keep in lockstep with queries.ts.
+// ---------------------------------------------------------------------------
+
+export function getInvestState(): InvestState {
+  return parseInvestState(db.game_state.invest_state);
+}
+
+function saveInvest(next: InvestState, coinDelta: number): void {
+  db.game_state.invest_state = JSON.stringify(next);
+  db.game_state.coins += coinDelta;
+  persist();
+}
+
+/** Coins → SBD. Deducts coins in the same write. Writes nothing unless ok. */
+export function investCoinsIn(coins: number): ConvertResult {
+  resync();
+  const r = convertCoinsIn(getInvestState(), coins, db.game_state.coins);
+  if (r.ok) saveInvest(r.state, -coins);
+  return r;
+}
+
+/** SBD → coins under the return rule. Adds coins in the same write. Writes nothing unless ok. */
+export function investCoinsOut(coins: number, today: string): ConvertResult {
+  resync();
+  const r = returnCoinsOut(getInvestState(), coins, today);
+  if (r.ok) saveInvest(r.state, coins);
+  return r;
+}
+
+/** Mark a lesson deck finished. Pays LESSON_REWARD the first time only; returns coins paid. */
+export function finishLessonDeck(deckId: string): number {
+  resync();
+  const s = getInvestState();
+  if (s.decks_done.includes(deckId)) return 0;
+  saveInvest({ ...s, decks_done: [...s.decks_done, deckId] }, LESSON_REWARD);
+  return LESSON_REWARD;
+}
+
+/** Record that a tour stage or a just-in-time card was shown. Idempotent. */
+export function markInvestSeen(kind: 'tour' | 'jit', key: number | string): void {
+  resync();
+  const s = getInvestState();
+  if (kind === 'tour') {
+    if (typeof key !== 'number' || s.tour_seen.includes(key)) return;
+    saveInvest({ ...s, tour_seen: [...s.tour_seen, key] }, 0);
+  } else {
+    if (typeof key !== 'string' || s.jit_seen.includes(key)) return;
+    saveInvest({ ...s, jit_seen: [...s.jit_seen, key] }, 0);
+  }
 }

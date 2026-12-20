@@ -133,6 +133,13 @@ export async function initDatabase(): Promise<void> {
     // Column already exists.
   }
 
+  // v1.9.0: Invest wallet (JSON, shape InvestState in src/lib/investMath.ts).
+  try {
+    database.execSync("ALTER TABLE game_state ADD COLUMN invest_state TEXT DEFAULT '{}';");
+  } catch {
+    // Column already exists.
+  }
+
   // Seed default categories if empty
   const count = database.getFirstSync<{ c: number }>('SELECT COUNT(*) as c FROM categories');
   if ((count?.c ?? 0) === 0) {

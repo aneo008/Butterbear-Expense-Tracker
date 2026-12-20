@@ -3,7 +3,9 @@ import { installMemoryStorage, installThrowingStorage, MemoryStorage } from '../
 import {
   initWebStore, insertExpense, getSaveHealthy, onSaveHealthChange, setMeta, backfillClaimedChests,
   getStorageStatus, getUnreadableRaw, startFresh, restoreFromUnreadable, getSnapshot,
+  getInvestState, investCoinsIn, investCoinsOut, finishLessonDeck, markInvestSeen,
 } from './queries.web';
+import { emptyInvestState } from '../lib/investMath';
 import { fullSnapshot } from '../test/fixtures';
 
 const KEY = 'butter.db.v1';
@@ -158,5 +160,64 @@ describe('unreadable stored data', () => {
   it('still starts fresh, as ok, when nothing is stored', () => {
     loadRaw('');
     expect(getStorageStatus()).toBe('ok');
+  });
+});
+
+describe('invest wallet', () => {
+  const wallet = () => JSON.parse(stored().game_state.invest_state);
+
+  it('converts coins in and saves both balances', () => {
+    expect(stored().game_state.coins).toBe(50); // welcome grant
+    expect(investCoinsIn(30).ok).toBe(true);
+    expect(stored().game_state.coins).toBe(20);
+    expect(wallet().sbd_cents).toBe(300_000);
+  });
+
+  it('rejects a bad conversion without writing', () => {
+    const before = store.map.get(KEY);
+    expect(investCoinsIn(51)).toEqual({ ok: false, reason: 'not_enough_coins' });
+    expect(investCoinsIn(0)).toEqual({ ok: false, reason: 'bad_amount' });
+    expect(investCoinsOut(1, '2026-12-21')).toEqual({ ok: false, reason: 'over_allowance' });
+    expect(store.map.get(KEY)).toBe(before);
+  });
+
+  it("conversion builds on another tab's write", () => {
+    const other = stored();
+    other.expenses.push({ ...expense('b'), created_at: 'x' });
+    store.map.set(KEY, JSON.stringify(other));
+    investCoinsIn(10);
+    expect(stored().expenses.map((e: { id: string }) => e.id)).toEqual(['b']);
+    expect(wallet().sbd_cents).toBe(100_000);
+  });
+
+  it('returns coins out', () => {
+    investCoinsIn(30);
+    expect(investCoinsOut(30, '2026-12-21').ok).toBe(true);
+    expect(stored().game_state.coins).toBe(50);
+    expect(wallet().sbd_cents).toBe(0);
+  });
+
+  it('pays a lesson reward once', () => {
+    expect(finishLessonDeck('money-in-invest')).toBe(10);
+    expect(stored().game_state.coins).toBe(60);
+    expect(finishLessonDeck('money-in-invest')).toBe(0);
+    expect(stored().game_state.coins).toBe(60);
+    expect(getInvestState().decks_done).toEqual(['money-in-invest']);
+  });
+
+  it('records what has been seen, once', () => {
+    markInvestSeen('tour', 1);
+    markInvestSeen('tour', 1);
+    markInvestSeen('jit', 'first_coins_in');
+    expect(getInvestState().tour_seen).toEqual([1]);
+    expect(getInvestState().jit_seen).toEqual(['first_coins_in']);
+  });
+
+  it('loads an old database with no invest_state as an empty wallet', () => {
+    const old = stored();
+    delete old.game_state.invest_state;
+    store.map.set(KEY, JSON.stringify(old));
+    initWebStore();
+    expect(getInvestState()).toEqual(emptyInvestState());
   });
 });

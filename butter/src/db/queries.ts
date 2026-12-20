@@ -20,6 +20,9 @@ import {
   StorageStatus,
 } from './types';
 import { Slot, EquippedMap } from '../constants/storeItems';
+import {
+  InvestState, ConvertResult, parseInvestState, convertCoinsIn, returnCoinsOut, LESSON_REWARD,
+} from '../lib/investMath';
 
 export type { StorageStatus, Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
 
@@ -568,6 +571,7 @@ export function getGameStateFull(): GameStateFull {
     owned_items: '[]',
     equipped_items: '{}',
     story_progress: 0,
+    invest_state: '{}',
   };
 }
 
@@ -619,12 +623,14 @@ export function replaceAllData(snap: Snapshot): void {
         `UPDATE game_state SET
           streak_count = ?, last_log_date = ?, longest_streak = ?,
           total_entries = ?, coins = ?, coins_earned_today = ?, claimed_chests = ?,
-          pending_chests = ?, owned_items = ?, equipped_items = ?, story_progress = ?
+          pending_chests = ?, owned_items = ?, equipped_items = ?, story_progress = ?,
+          invest_state = ?
         WHERE id = 1`,
         [
           gs.streak_count, gs.last_log_date, gs.longest_streak,
           gs.total_entries, gs.coins, gs.coins_earned_today, gs.claimed_chests ?? '[]',
           gs.pending_chests ?? '[]', gs.owned_items ?? '[]', gs.equipped_items ?? '{}', gs.story_progress ?? 0,
+          gs.invest_state ?? '{}',
         ]
       );
     }
@@ -850,7 +856,7 @@ export function devResetAll(preserveMetaKeys: string[] = []): void {
   db.runSync(
     `UPDATE game_state SET streak_count = 0, last_log_date = NULL, longest_streak = 0,
       total_entries = 0, coins = ?, coins_earned_today = 0, claimed_chests = '[]',
-      pending_chests = '[]', owned_items = '[]', equipped_items = '{}' WHERE id = 1`,
+      pending_chests = '[]', owned_items = '[]', equipped_items = '{}', invest_state = '{}' WHERE id = 1`,
     [WELCOME_GRANT]
   );
 }
@@ -961,4 +967,58 @@ export function equipLook(look: EquippedMap): void {
     'UPDATE game_state SET equipped_items = ? WHERE id = 1',
     [JSON.stringify(look)]
   );
+}
+
+// ---------------------------------------------------------------------------
+// v1.9.0 Invest: wallet (coins ↔ SBD), lesson rewards, seen-flags.
+// The rules live in src/lib/investMath.ts. NOTE: keep in lockstep with queries.web.ts.
+// ---------------------------------------------------------------------------
+
+function readInvestRow(): { coins: number; state: InvestState } | null {
+  const row = getDb().getFirstSync<{ coins: number; invest_state: string | null }>(
+    'SELECT coins, invest_state FROM game_state WHERE id = 1'
+  );
+  return row ? { coins: row.coins, state: parseInvestState(row.invest_state) } : null;
+}
+
+function saveInvest(next: InvestState, coinDelta: number): void {
+  getDb().runSync(
+    'UPDATE game_state SET coins = coins + ?, invest_state = ? WHERE id = 1',
+    [coinDelta, JSON.stringify(next)]
+  );
+}
+
+export function getInvestState(): InvestState {
+  return readInvestRow()?.state ?? parseInvestState(null);
+}
+
+export function investCoinsIn(coins: number): ConvertResult {
+  const row = readInvestRow();
+  const r = convertCoinsIn(row?.state ?? parseInvestState(null), coins, row?.coins ?? 0);
+  if (r.ok) saveInvest(r.state, -coins);
+  return r;
+}
+
+export function investCoinsOut(coins: number, today: string): ConvertResult {
+  const r = returnCoinsOut(getInvestState(), coins, today);
+  if (r.ok) saveInvest(r.state, coins);
+  return r;
+}
+
+export function finishLessonDeck(deckId: string): number {
+  const s = getInvestState();
+  if (s.decks_done.includes(deckId)) return 0;
+  saveInvest({ ...s, decks_done: [...s.decks_done, deckId] }, LESSON_REWARD);
+  return LESSON_REWARD;
+}
+
+export function markInvestSeen(kind: 'tour' | 'jit', key: number | string): void {
+  const s = getInvestState();
+  if (kind === 'tour') {
+    if (typeof key !== 'number' || s.tour_seen.includes(key)) return;
+    saveInvest({ ...s, tour_seen: [...s.tour_seen, key] }, 0);
+  } else {
+    if (typeof key !== 'string' || s.jit_seen.includes(key)) return;
+    saveInvest({ ...s, jit_seen: [...s.jit_seen, key] }, 0);
+  }
 }

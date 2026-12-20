@@ -133,6 +133,10 @@ export type GameStateFull = GameState & {
   owned_items: string;
   equipped_items: string;
   story_progress: number;
+  // v1.9.0 Invest: the wallet, as a JSON string (shape: InvestState in
+  // src/lib/investMath.ts). Lives beside `coins` so a conversion is one write.
+  // Optional on read: backups and databases from before v1.9 don't have it.
+  invest_state?: string;
 };
 
 export type Snapshot = {

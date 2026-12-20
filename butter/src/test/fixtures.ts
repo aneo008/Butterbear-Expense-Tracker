@@ -28,6 +28,7 @@ export function fullSnapshot(): Snapshot {
       streak_count: 3, last_log_date: '2026-12-01', longest_streak: 7, total_entries: 12,
       coins: 120, coins_earned_today: 15, claimed_chests: '[3,7]', pending_chests: '[]',
       owned_items: '["party_hat"]', equipped_items: '{"head":"party_hat"}', story_progress: 0,
+      invest_state: '{"sbd_cents":200000,"net_coins_invested":20}',
     },
     budget: { monthly_budget: 5000, currency: 'SGD' },
     allocations: [alloc({ id: 'a1', amount: 100, due_day: 15 })],
