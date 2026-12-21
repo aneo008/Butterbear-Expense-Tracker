@@ -35,7 +35,8 @@ where a one-piece blocks the bottom) inform the `bottom` slot.
 ## Non-goals (kept for later — see ROADMAP backlog)
 
 Colour variants, collections / set progress, a daily featured item, seasonal items,
-moving Butter to a rig (Rive / Spine).
+moving Butter to a rig (Rive / Spine), a Genshin-style colour-tell reveal for random
+rewards (being brainstormed separately).
 
 ## Anti-goals (failure even if it "works")
 
@@ -151,7 +152,25 @@ move. The test is deleted only after migration is merged (or kept as a fixture �
 Colour and style of the mini skirt and the choice of the four hiking items are Claude's calls,
 open to change. Art comes from the user's ChatGPT output, tidied to the file format by Claude.
 
-### 7. Release
+### 7. "It's yours!" purchase pop-up
+
+After a successful buy, a pop-up celebrates the item (today the confirm sheet just closes).
+
+- Shows the item thumbnail on its rarity tile, the rarity badge, the item name, "It's yours!",
+  and two buttons: **Wear it** (equips and saves, applying the one-piece rule) and **Later**.
+  (Claude's assumption — the user didn't pick what it shows.)
+- The item pops in (scale 50% → 100% with a slight overshoot) after a short glow. Rhythm:
+  build-up → impact → reveal → calm.
+- **Celebration grows with rarity** (user chose): Basic — pop + soft sparkle + light haptic
+  (~0.6 s); Rare — adds a blue glow ring; Premium — adds slow rotating light rays in purple;
+  Prestige — gold rays, the existing `ConfettiBurst`, strong haptic, slower reveal (~1.5 s).
+- Tapping anywhere jumps to the end state, so frequent buyers never wait. No sound (the app
+  plays none today).
+- Built as one component modelled on `ChestClaimSheet` (Modal + card), reusing `ConfettiBurst`
+  and `lib/haptics`. Animations should be cheap transforms/opacity so they're smooth on web.
+- Selling gets no pop-up.
+
+### 8. Release
 
 Normal release flow: version bump, changelog entry, `release-check`, typecheck and tests green.
 
@@ -160,8 +179,9 @@ Normal release flow: version bump, changelog entry, `release-check`, typecheck a
 1. Item files + generator + migrate the 14 items (no visible change) — ship-safe on its own.
 2. Sleeve layers (tested with a throwaway sleeved test item).
 3. `bottom` slot + one-piece rule.
-4. The 7 new items, from the user's ChatGPT art.
-5. Screenshots of every new item on Butter (front, back, waving) for the user to check.
+4. The "It's yours!" purchase pop-up.
+5. The 7 new items, from the user's ChatGPT art.
+6. Screenshots of every new item on Butter (front, back, waving) for the user to check.
 
 ## Left to the builder
 
