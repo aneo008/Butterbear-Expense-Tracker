@@ -182,3 +182,15 @@ describe('bottom slot', () => {
     expect(getLayers('happy', 'front', 'rest', 'stand', equipped).bottomItem).toMatch(/^<svg[^>]*><\/svg>$/);
   });
 });
+
+describe('buying', () => {
+  it('refuses a purchase you cannot afford or already own, leaving coins alone', async () => {
+    const { buyItem, devSetGameState, getGameState } = await import('./queries.web');
+    devSetGameState({ coins: 100 });
+    expect(buyItem('dress', 2200)).toBe(false);
+    expect(getGameState().coins).toBe(100);
+    expect(buyItem('bow', 50)).toBe(true);
+    expect(buyItem('bow', 50)).toBe(false);
+    expect(getGameState().coins).toBe(50);
+  });
+});
