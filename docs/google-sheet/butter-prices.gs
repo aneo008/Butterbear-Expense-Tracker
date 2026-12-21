@@ -36,6 +36,10 @@ function appendDailyPrices() {
     if (existing.has(day + '|' + ticker)) continue;
     rows.push([day, ticker, round2(open), round2(price)]);
   }
-  if (rows.length) hist.getRange(last + 1, 1, rows.length, 4).setValues(rows);
+  if (!rows.length) { console.log('Added 0 row(s).'); return; }
+  // Grow the tab first: writing past its last row fails.
+  const spare = hist.getMaxRows() - last;
+  if (spare < rows.length) hist.insertRowsAfter(hist.getMaxRows(), rows.length - spare + 500);
+  hist.getRange(last + 1, 1, rows.length, 4).setValues(rows);
   console.log(`Added ${rows.length} row(s).`);
 }
