@@ -17,6 +17,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.9.2',
+    pass: 'Phase 9',
+    title: 'Real prices, pretend money',
+    date: '2026-12-22',
+    items: [
+      { tag: 'new', text: 'Invest now has a watchlist: 14 real US stocks and funds, from Apple to Anthropic, with their latest prices (may be up to 20 minutes behind).' },
+      { tag: 'new', text: 'Tap any stock for its page: price, how it moved today, a year of daily bars, and the key numbers, each with a tap-for-tip ⓘ.' },
+      { tag: 'new', text: 'Four new lessons on the Learn shelf: what a stock is, what an ETF is, reading a stock page, and dividends.' },
+    ],
+  },
+  {
     version: '1.9.1',
     pass: 'Phase 9',
     title: 'Patch notes, any time',
