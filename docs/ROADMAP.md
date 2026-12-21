@@ -212,6 +212,13 @@ ship whatever best serves the current player.
   makes the habitual ~60% of logs a 2-second action.
 - **Butter's daily request** — once you own a few items, an occasional wish that rewards
   equipping a matching item, so the wardrobe stays a daily touchpoint.
+- **Star-reveal for surprise rewards** (2026-12-21 brainstorm, inspired by Genshin's wish) —
+  wherever Butter gives something you didn't pick, a flat-SVG shooting star streaks across in
+  the rarity colour (`TIER_META`) *before* the item drops in: suspense, colour tell and a more
+  cinematic beat. Candidate homes: streak gift chests holding a random item; a coins-only
+  "Make a wish" star in the store (a loot box — earned coins only, never real money; decide
+  deliberately); Butter's daily request reward; story panel unlocks. Could later upgrade the
+  closet purchase pop-up.
 - **PWA → phone handoff via QR** — the web export becomes the native-onboarding migration funnel
   ("your bear moves house with you"). *Depends on the parked native build.*
 - **Whisper-quiet self-analytics (dev-only)** — a local `days_opened` / `days_logged` ledger
