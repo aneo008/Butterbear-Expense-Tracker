@@ -8,7 +8,7 @@
 //  2. Arms render IN FRONT of the body garment (paws poke out over clothes).
 //  3. Garments sit on the visible torso BELOW the neck — never up under the head.
 
-import { ITEM_ART } from './itemArt.generated';
+import { ITEM_ART, SleeveSet } from './itemArt.generated';
 
 export type Slot = 'head' | 'face' | 'neck' | 'body' | 'held';
 
@@ -26,6 +26,7 @@ export type StoreItem = {
   tier: Tier;
   front: string;       // SVG fragment (front view)
   back?: string;       // SVG fragment (back view); defaults handled in getLayers
+  sleeves?: SleeveSet; // body garments only: sleeve frames that follow the arm poses
 };
 
 // Rarity presentation. `tile` = the backing color behind the item thumbnail;
@@ -50,11 +51,12 @@ const SLOT_THUMB: Record<Slot, string> = {
 
 // Standalone SVG thumbnail for an item (front view), framed for its slot.
 export function itemThumbSvg(item: StoreItem): string {
-  return `<svg viewBox="${SLOT_THUMB[item.slot]}" xmlns="http://www.w3.org/2000/svg">${item.front}</svg>`;
+  const sleeves = item.sleeves ? item.sleeves.right.rest + item.sleeves.left.rest : '';
+  return `<svg viewBox="${SLOT_THUMB[item.slot]}" xmlns="http://www.w3.org/2000/svg">${item.front}${sleeves}</svg>`;
 }
 
 // Shop metadata. Art lives in assets/items/<id>.svg (→ itemArt.generated.ts).
-const CATALOG: Omit<StoreItem, 'front' | 'back'>[] = [
+const CATALOG: Omit<StoreItem, 'front' | 'back' | 'sleeves'>[] = [
   // Basic (white) — starter hooks
   { id: 'bow', name: 'Pink Bow', slot: 'head', price: 50, tier: 'basic' },
   { id: 'scarf', name: 'Red Scarf', slot: 'neck', price: 70, tier: 'basic' },
@@ -77,7 +79,7 @@ const CATALOG: Omit<StoreItem, 'front' | 'back'>[] = [
 
 export const STORE_ITEMS: StoreItem[] = CATALOG.map(meta => {
   const art = ITEM_ART[meta.id];
-  return { ...meta, front: art?.front ?? '', back: art?.back };
+  return { ...meta, front: art?.front ?? '', back: art?.back, sleeves: art?.sleeves };
 });
 
 export const ITEMS_BY_ID: Record<string, StoreItem> = Object.fromEntries(

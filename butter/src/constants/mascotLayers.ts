@@ -11,7 +11,8 @@
 // Each layer is a full 240x260 SVG with a transparent background.
 // Z-order (back -> front): leftArm, rightArm, body, feet, head, decor.
 
-import { EquippedMap, itemFragment } from './storeItems';
+import { EquippedMap, itemFragment, ITEMS_BY_ID } from './storeItems';
+import type { SleeveSet } from './itemArt.generated';
 
 export type Mood = 'happy' | 'content' | 'sleepy' | 'excited' | 'worried' | 'celebrating';
 export type Facing = 'front' | 'back';
@@ -23,6 +24,8 @@ export type MascotLayers = {
   rightArm: string;
   body: string;        // base torso
   bodyItem: string;    // equipped body garment (over torso, under arms)
+  leftSleeve: string;  // body garment's sleeve, drawn over the left arm
+  rightSleeve: string; // body garment's sleeve, drawn over the right arm
   feet: string;
   head: string;        // ears + dome + face
   neckItem: string;    // equipped neck item (over body/head junction)
@@ -249,6 +252,18 @@ const PAW_ANCHOR: Record<ArmPose, { x: number; y: number }> = {
   up:       { x: 188, y: 140 },
 };
 
+// Pick the sleeve frames for the current arm pose. Mirrors getArm: the right arm
+// has 4 poses, the left only rest/up, and from behind both arms rest.
+export function sleeveFragments(
+  sleeves: SleeveSet | undefined,
+  pose: ArmPose,
+  facing: Facing
+): { left: string; right: string } {
+  if (!sleeves) return { left: '', right: '' };
+  if (facing === 'back') return { left: sleeves.leftBack, right: sleeves.rightBack };
+  return { left: sleeves.left[pose === 'up' ? 'up' : 'rest'], right: sleeves.right[pose] };
+}
+
 export function getLayers(
   mood: Mood,
   facing: Facing,
@@ -265,6 +280,8 @@ export function getLayers(
   const heldRaw = facing === 'front' ? itemFragment(equipped, 'held', 'front') : '';
   // Anchor the held item to the current paw position so it follows a wave/hop.
   const paw = PAW_ANCHOR[armPose];
+  const bodyId = equipped.body;
+  const sleeve = sleeveFragments(bodyId ? ITEMS_BY_ID[bodyId]?.sleeves : undefined, armPose, facing);
   const heldFrag = heldRaw ? `<g transform="translate(${paw.x},${paw.y})">${heldRaw}</g>` : '';
 
   if (facing === 'back') {
@@ -273,6 +290,8 @@ export function getLayers(
       rightArm: getArm('right', armPose, 'back'),
       body: svg(BODY_BACK),
       bodyItem: svg(bodyFrag),
+      leftSleeve: svg(sleeve.left),
+      rightSleeve: svg(sleeve.right),
       feet: svg(air ? FEET_AIR_BACK : FEET_BACK),
       head: svg(HEAD_BACK),
       neckItem: svg(neckFrag),
@@ -286,6 +305,8 @@ export function getLayers(
     rightArm: getArm('right', armPose, 'front'),
     body: svg(BODY_FRONT),
     bodyItem: svg(bodyFrag),
+    leftSleeve: svg(sleeve.left),
+    rightSleeve: svg(sleeve.right),
     feet: svg(air ? FEET_AIR : FEET_FRONT),
     head: svg(HEAD_BASE_FRONT + FACES[mood] + faceFrag),
     neckItem: svg(neckFrag),
