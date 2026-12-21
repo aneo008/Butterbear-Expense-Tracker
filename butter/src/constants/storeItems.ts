@@ -28,6 +28,7 @@ export type StoreItem = {
   back?: string;       // SVG fragment (back view); defaults handled in getLayers
   sleeves?: SleeveSet; // body garments only: sleeve frames that follow the arm poses
   onePiece?: true;     // body garment that covers the legs too — can't be worn with a bottom
+  thumb?: string;      // thumbnail viewBox override, for items bigger than their slot's frame
 };
 
 // Rarity presentation. `tile` = the backing color behind the item thumbnail;
@@ -54,25 +55,32 @@ const SLOT_THUMB: Record<Slot, string> = {
 // Standalone SVG thumbnail for an item (front view), framed for its slot.
 export function itemThumbSvg(item: StoreItem): string {
   const sleeves = item.sleeves ? item.sleeves.right.rest + item.sleeves.left.rest : '';
-  return `<svg viewBox="${SLOT_THUMB[item.slot]}" xmlns="http://www.w3.org/2000/svg">${item.front}${sleeves}</svg>`;
+  return `<svg viewBox="${item.thumb ?? SLOT_THUMB[item.slot]}" xmlns="http://www.w3.org/2000/svg">${item.front}${sleeves}</svg>`;
 }
 
 // Shop metadata. Art lives in assets/items/<id>.svg (→ itemArt.generated.ts).
 const CATALOG: Omit<StoreItem, 'front' | 'back' | 'sleeves'>[] = [
   // Basic (white) — starter hooks
   { id: 'bow', name: 'Pink Bow', slot: 'head', price: 50, tier: 'basic' },
+  { id: 'hiking_bandana', name: 'Hiking Bandana', slot: 'neck', price: 60, tier: 'basic', thumb: '62 112 116 116' },
   { id: 'scarf', name: 'Red Scarf', slot: 'neck', price: 70, tier: 'basic' },
   { id: 'glasses', name: 'Round Glasses', slot: 'face', price: 80, tier: 'basic' },
+  { id: 'bucket_hat', name: 'Bucket Hat', slot: 'head', price: 85, tier: 'basic', thumb: '52 -28 136 136' },
   { id: 'apron', name: 'Baker Apron', slot: 'body', price: 90, tier: 'basic' },
   // Rare (green) — mid
   { id: 'party_hat', name: 'Party Hat', slot: 'head', price: 180, tier: 'rare' },
+  { id: 'mini_skirt', name: 'Mini Skirt', slot: 'bottom', price: 200, tier: 'rare', thumb: '34 140 172 172' },
   { id: 'bowtie', name: 'Bow Tie', slot: 'neck', price: 220, tier: 'rare' },
+  { id: 'trekking_pole', name: 'Trekking Pole', slot: 'held', price: 230, tier: 'rare', thumb: '-30 -30 60 92' },
   { id: 'doughnut', name: 'Doughnut', slot: 'held', price: 240, tier: 'rare' },
   { id: 'toque', name: 'Chef Toque', slot: 'head', price: 280, tier: 'rare' },
+  { id: 'babydoll_gingham', name: 'Gingham Babydoll', slot: 'body', price: 290, tier: 'rare', thumb: '42 104 156 156' },
   { id: 'sunglasses', name: 'Sunglasses', slot: 'face', price: 300, tier: 'rare' },
   // Premium (blue)
   { id: 'tiara', name: 'Tiara', slot: 'head', price: 500, tier: 'premium' },
+  { id: 'babydoll_cloud', name: 'Cloud Babydoll', slot: 'body', price: 600, tier: 'premium', thumb: '42 104 156 156' },
   { id: 'pearls', name: 'Pearl Necklace', slot: 'neck', price: 650, tier: 'premium' },
+  { id: 'puffer_vest', name: 'Puffer Vest', slot: 'body', price: 750, tier: 'premium', thumb: '42 104 156 156' },
   { id: 'overalls', name: 'Denim Overalls', slot: 'body', price: 800, tier: 'premium', onePiece: true },
   { id: 'crown', name: 'Gold Crown', slot: 'head', price: 1000, tier: 'premium' },
   // Prestige (gold) — capstone
