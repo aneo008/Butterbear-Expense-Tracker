@@ -1,0 +1,18 @@
+<svg viewBox="0 0 240 260" xmlns="http://www.w3.org/2000/svg">
+  <g id="front">
+  <ellipse cx="120" cy="14" rx="22" ry="16" fill="#FFFFFF"/>
+  <ellipse cx="96" cy="22" rx="18" ry="16" fill="#FFFFFF"/>
+  <ellipse cx="144" cy="22" rx="18" ry="16" fill="#FFFFFF"/>
+  <ellipse cx="120" cy="30" rx="34" ry="18" fill="#FFFFFF"/>
+  <rect x="88" y="36" width="64" height="12" rx="4" fill="#FAFAF5"/>
+  <rect x="88" y="44" width="64" height="6" rx="3" fill="#EFE3CC"/>
+  </g>
+  <g id="back">
+  <ellipse cx="120" cy="14" rx="22" ry="16" fill="#FFFFFF"/>
+  <ellipse cx="96" cy="22" rx="18" ry="16" fill="#FFFFFF"/>
+  <ellipse cx="144" cy="22" rx="18" ry="16" fill="#FFFFFF"/>
+  <ellipse cx="120" cy="30" rx="34" ry="18" fill="#FFFFFF"/>
+  <rect x="88" y="36" width="64" height="12" rx="4" fill="#FAFAF5"/>
+  <rect x="88" y="44" width="64" height="6" rx="3" fill="#EFE3CC"/>
+  </g>
+</svg>

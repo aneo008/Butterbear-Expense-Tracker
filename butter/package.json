@@ -44,7 +44,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "release-check": "node scripts/release-check.mjs"
+    "release-check": "node scripts/release-check.mjs",
+    "gen-items": "node scripts/gen-items.mjs"
   },
   "private": true
 }
