@@ -2,13 +2,21 @@ import { describe, it, expect } from 'vitest';
 import { INVEST_TOUR, LESSON_DECKS, JIT, unseenTourCards, unseenTourStages } from '../constants/investContent';
 
 describe('invest tour', () => {
-  it('shows every stage-1 card to someone who has seen nothing, starting with the bunnies', () => {
+  it('shows every card to someone who has seen nothing, starting with the bunnies', () => {
     const cards = unseenTourCards([]);
-    expect(cards.length).toBe(INVEST_TOUR.find(t => t.stage === 1)!.cards.length);
+    expect(cards.length).toBe(INVEST_TOUR.reduce((n, t) => n + t.cards.length, 0));
     expect(cards[0].title).toBe('Meet the bunnies');
   });
-  it('shows nothing once stage 1 is seen', () => {
-    expect(unseenTourCards([1])).toEqual([]);
+  it('shows only the stage-2 cards to someone who saw stage 1', () => {
+    expect(unseenTourCards([1])).toEqual(INVEST_TOUR.find(t => t.stage === 2)!.cards);
+    expect(unseenTourCards([1])[0].title).toBe('Your watchlist');
+    expect(unseenTourCards([1, 2])).toEqual([]);
+  });
+});
+
+describe('unseenTourStages, stage 2', () => {
+  it('lists stage 2 for someone who saw stage 1', () => {
+    expect(unseenTourStages([1])).toEqual([2]);
   });
 });
 
@@ -31,7 +39,8 @@ describe('lesson decks', () => {
   });
   it('include the v1.9.0 decks', () => {
     expect(LESSON_DECKS.map(d => d.id)).toEqual(
-      expect.arrayContaining(['money-in-invest', 'investing-vs-saving', 'before-you-invest', 'leave-it-alone'])
+      expect.arrayContaining(['money-in-invest', 'investing-vs-saving', 'before-you-invest', 'leave-it-alone',
+        'what-is-a-stock', 'what-is-an-etf', 'reading-a-stock-page', 'dividends'])
     );
   });
   it('just-in-time triggers name existing decks', () => {

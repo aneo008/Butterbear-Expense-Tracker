@@ -54,6 +54,26 @@ export const INVEST_TOUR: TourStage[] = [
       },
     ],
   },
+  {
+    stage: 2,
+    cards: [
+      {
+        emoji: '👀',
+        title: 'Your watchlist',
+        body: 'Invest now has a watchlist: 14 real US stocks and funds with their latest prices. Tap one to open its page.',
+      },
+      {
+        emoji: '📄',
+        title: 'Reading a stock page',
+        body: 'Each page shows the price, how much it moved today, and a few key numbers. Tap any ⓘ to learn what a number means.',
+      },
+      {
+        emoji: '🕰️',
+        title: 'Prices as of…',
+        body: "Prices come from a sheet that updates through the day and may be up to 20 minutes behind. Check the 'Prices as of' line, and tap ↻ to refresh.",
+      },
+    ],
+  },
 ];
 
 export const LESSON_DECKS: LessonDeck[] = [
@@ -117,6 +137,77 @@ export const LESSON_DECKS: LessonDeck[] = [
       { emoji: '🧸', title: 'Practise here first', body: "In Butter it's all pretend, so it's a safe place to feel the ups and downs before ever using real money." },
     ],
     sources: [MONEYSENSE_WHAT_IS_INVESTING, INVESTOR_GOV_RISK_TOLERANCE, INVESTOR_GOV_INTRO],
+  },
+  // v1.9.2 decks. Facts quote MoneySense "What is investing?" (fetched 2026-12-21):
+  //  "Shares Securities issued by companies to raise capital from investors."
+  //  "When you buy shares, you become a part-owner (shareholder) of that company."
+  //  "Your ownership proportion equals the number of shares you hold relative to the total shares in issue."
+  //  "Higher volatility means larger and more frequent price swings in both directions."
+  //  "Capital gain or loss The profit or loss you make when you sell an investment"
+  //  "Exchange-Traded Fund (ETF) A type of investment fund that pools money from investors and is listed and
+  //   traded on a stock exchange … in the same way as a share."
+  //  "Many ETFs hold a diversified basket of investments, allowing investors to gain exposure to a market,
+  //   sector, theme or asset class through a single purchase."
+  //  "Some track an index … rather than trying to outperform it."
+  //  "Index A measure that tracks the performance of a specific group of investments — for example … the
+  //   S&P 500, which tracks 500 major US companies."
+  //  "Diversification Spreading your money across different investments so that a single bad outcome does
+  //   not wipe out your whole portfolio — think of it as not putting all your eggs in one basket."
+  //  "Dividend A payment made by a company to its shareholders, usually out of profits."
+  //  "Dividends are not guaranteed — a company may reduce or stop paying them if profits fall, or choose to
+  //   reinvest earnings instead."
+  //  "Investment income Money earned from your investment while you still hold it, such as dividends"
+  {
+    id: 'what-is-a-stock',
+    stage: 2,
+    emoji: '🧩',
+    title: 'What is a stock?',
+    cards: [
+      { emoji: '🏢', title: 'Shares', body: 'Companies issue shares to raise money from investors. A stock is a share in a company.' },
+      { emoji: '🤝', title: 'You own a slice', body: 'Buy shares and you become a part-owner (a shareholder). Your slice is the shares you hold out of all the shares the company has issued.' },
+      { emoji: '🎢', title: 'Prices move', body: 'Share prices go up and down. More volatile shares swing more, and more often, in both directions.' },
+      { emoji: '🧮', title: 'Gain or loss', body: 'When you sell, your gain or loss is the difference between what you paid and what you sold for.' },
+    ],
+    sources: [MONEYSENSE_WHAT_IS_INVESTING],
+  },
+  {
+    id: 'what-is-an-etf',
+    stage: 2,
+    emoji: '🧺',
+    title: 'What is an ETF?',
+    cards: [
+      { emoji: '🏦', title: 'A fund you can trade', body: 'An ETF (exchange-traded fund) pools money from many investors and is bought and sold on a stock exchange, just like a share.' },
+      { emoji: '🧺', title: 'A basket in one buy', body: 'Many ETFs hold a whole basket of investments, so one purchase gives you a market, a sector or a theme.' },
+      { emoji: '📏', title: 'Following an index', body: 'Some ETFs copy an index instead of trying to beat it. An index tracks a group of investments: the S&P 500 tracks 500 major US companies.' },
+      { emoji: '🥚', title: 'Not all eggs in one basket', body: 'Spreading money across many investments means one bad outcome can’t wipe out everything. That is called diversification.' },
+    ],
+    sources: [MONEYSENSE_WHAT_IS_INVESTING],
+  },
+  {
+    id: 'reading-a-stock-page',
+    stage: 2,
+    emoji: '🔎',
+    title: 'Reading a stock page',
+    cards: [
+      { emoji: '💵', title: 'Price and change', body: "The big number is the latest price. Under it: how far it moved since yesterday's close." },
+      { emoji: '📊', title: 'The daily bars', body: 'Each bar is one trading day, from open to close. Mint: it closed higher than it opened. Peach: lower.' },
+      { emoji: '↕️', title: 'Ranges', body: "Day range is today's low to high. The 52-week range shows the past year's low and high, so you can see where today sits." },
+      { emoji: '🧾', title: 'Fund facts', body: 'Funds also show what they track and their yearly fee. Lower fees leave more of your money invested.' },
+    ],
+    sources: [DESIGN_DOC],
+  },
+  {
+    id: 'dividends',
+    stage: 2,
+    emoji: '🍯',
+    title: 'Dividends',
+    cards: [
+      { emoji: '🍯', title: 'What a dividend is', body: 'A dividend is a payment a company makes to its shareholders, usually out of its profits.' },
+      { emoji: '🌱', title: 'Income while you hold', body: 'Dividends are income you earn while you still own the shares, without selling them.' },
+      { emoji: '⚠️', title: 'They can stop', body: 'Dividends can change. A company may cut or stop them if profits fall, or keep the money to reinvest instead.' },
+      { emoji: '🧸', title: 'In Butter', body: "Butter doesn't pay pretend dividends yet. Real investors receive them; here you'll just see the price." },
+    ],
+    sources: [MONEYSENSE_WHAT_IS_INVESTING],
   },
 ];
 
