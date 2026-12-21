@@ -3,7 +3,7 @@
 What is next, in what order, and why. Everything that has already shipped lives in
 [`CHANGELOG.md`](CHANGELOG.md); the original product brief is [`SPEC.md`](SPEC.md).
 
-**Current:** `v1.9.0` (build 32), released 2026-12-20. Phases 1–3 and 5–7 are complete; Phase 8's
+**Current:** `v1.9.0` (build 32), released 2026-12-21. Phases 1–3 and 5–7 are complete; Phase 8's
 **Now** list shipped in `v1.8.0`; Phase 9 (Invest) began with `v1.9.0`.
 Phase 4 is complete except the story panels (Pass F).
 

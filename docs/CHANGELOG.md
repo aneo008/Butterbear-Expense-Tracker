@@ -16,7 +16,7 @@ Everything that has shipped, **newest first**. What is planned next lives in
 Learn investing with pretend money earned by logging. Shipped in stages so each one is useful
 alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
 
-### `v1.9.0` — Meet the bunnies *(2026-12-20)*
+### `v1.9.0` — Meet the bunnies *(2026-12-21)*
 - ✨ **The Shop's Invest card is open.** It leads to a new `/invest` wallet screen (a stack
   route, not a 5th tab).
 - ✨ **Two pretend currencies.** SBD (Strawberry Dollar, a pink bunny) stands in for the
