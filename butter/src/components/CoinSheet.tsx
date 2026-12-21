@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable, Modal } from 'react-native';
 import { useExpenseStore } from '../store/useExpenseStore';
-import { investedCoinsNote } from '../constants/currencies';
+import { investWalletSummary } from '../constants/currencies';
 import { streakMultiplier, dailyCap, coinsForLog, DAILY_BASE_CAP, effectiveStreak } from '../lib/streak';
 import { todayISO } from '../lib/date';
 import { colors, radius, fonts, cardShadow } from '../constants/theme';
@@ -21,7 +21,7 @@ function barColor(pct: number): string {
 
 export default function CoinSheet({ visible, onClose }: Props) {
   const { gameState, investState } = useExpenseStore();
-  const investNote = investedCoinsNote(investState);
+  const wallet = investWalletSummary(investState);
   // Effective streak (0 once a day is missed) so the multiplier/cap match what the
   // next log will actually earn — not the stale stored count.
   const streak = effectiveStreak(gameState.streak_count, gameState.last_log_date, todayISO());
@@ -78,8 +78,12 @@ export default function CoinSheet({ visible, onClose }: Props) {
             Daily limit = {DAILY_BASE_CAP} × {mult} = {cap}
           </Text>
           <Text style={styles.hint}>Build your streak → higher multiplier → higher limit.</Text>
-          {investNote && (
-            <Text style={styles.hint}>🍓 You also have {investNote.replace('+ ', '')} — coins' worth of SBD.</Text>
+          {wallet && (
+            <View style={styles.wallet}>
+              <Text style={styles.sectionTitle}>Invest wallet</Text>
+              <Text style={styles.perValue}>{wallet.sbd}</Text>
+              <Text style={styles.perValue}>{wallet.osd}</Text>
+            </View>
           )}
 
           <Pressable style={styles.button} onPress={onClose}>
@@ -128,6 +132,7 @@ const styles = StyleSheet.create({
 
   limitLine: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.butterDeep, marginTop: 16 },
   hint: { fontFamily: fonts.body, fontSize: 12, color: colors.textSoft, textAlign: 'center', marginTop: 4 },
+  wallet: { alignSelf: 'stretch', marginTop: 16, gap: 4 },
 
   button: {
     backgroundColor: colors.butter,

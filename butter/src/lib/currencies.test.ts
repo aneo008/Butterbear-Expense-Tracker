@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatSbd, CURRENCIES, investedCoinsNote } from '../constants/currencies';
+import { formatSbd, CURRENCIES, investWalletSummary } from '../constants/currencies';
 import { emptyInvestState, SBD_CENTS_PER_COIN } from './investMath';
 
 describe('formatSbd', () => {
@@ -19,9 +19,14 @@ describe('CURRENCIES', () => {
   });
 });
 
-describe('investedCoinsNote', () => {
-  it('says how many coins sit in Invest, so a lower balance does not read as lost coins', () => {
-    expect(investedCoinsNote(emptyInvestState())).toBeNull();
-    expect(investedCoinsNote({ ...emptyInvestState(), sbd_cents: 20 * SBD_CENTS_PER_COIN })).toBe('+ 20 in Invest');
+describe('investWalletSummary', () => {
+  it('is hidden while the wallet is empty', () => {
+    expect(investWalletSummary(emptyInvestState())).toBeNull();
+  });
+  it('lists the SBD balance and the OSD balance', () => {
+    expect(investWalletSummary({ ...emptyInvestState(), sbd_cents: 20 * SBD_CENTS_PER_COIN })).toEqual({
+      sbd: '🍓 SBD 2,000.00',
+      osd: '🐙 OSD 0.00',
+    });
   });
 });

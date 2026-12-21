@@ -34,9 +34,9 @@ alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
   conversion is a single write and backups / restore carry it with no format change (backup
   version stays 1; older backups restore as an empty wallet). Native gains the column and the
   same queries.
-- ✨ **Coins in Invest stay visible.** Settings ("Total coins: 290 (+ 20 in Invest)") and the
-  🪙 coin sheet show what's in the wallet, so a lower balance after converting doesn't look
-  like lost coins.
+- ✨ **Coins in Invest stay visible.** Settings and the 🪙 coin sheet show an "Invest wallet"
+  block (🍓 SBD balance, 🐙 OSD balance) once you've converted, so a lower coin balance
+  doesn't look like lost coins.
 - 🔎 Lesson cards checked word for word against MoneySense and Investor.gov (2026-12-20) and
   reworded to stay inside what each page says.
 - 🎨 Bunny art drawn as SVG from reference images (`design/bunnies-*-reference.png`).

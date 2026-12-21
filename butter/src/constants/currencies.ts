@@ -1,7 +1,7 @@
 // v1.9.0 Invest: the two pretend currencies. Copy here is what the tap-to-explain
 // card (CurrencySheet) shows, so a user who forgets can always check.
 import { colors } from './theme';
-import { SBD_CENTS_PER_COIN, InvestState, sbdValueCoins, WEEKLY_PROFIT_CAP } from '../lib/investMath';
+import { SBD_CENTS_PER_COIN, InvestState, WEEKLY_PROFIT_CAP } from '../lib/investMath';
 
 export type CurrencyCode = 'SBD' | 'OSD';
 
@@ -46,12 +46,13 @@ export function formatSbd(cents: number): string {
   return `SBD ${whole.toLocaleString('en-US')}.${frac}`;
 }
 
-/** "+ 20 in Invest" when the wallet holds coins' worth of SBD, else null — shown
+/** The Invest wallet as two short lines — 🍓 SBD balance, 🐙 OSD balance — shown
  *  beside coin balances so a balance that dropped after converting doesn't read
- *  as coins lost. */
-export function investedCoinsNote(s: InvestState): string | null {
-  const coins = sbdValueCoins(s);
-  return coins > 0 ? `+ ${coins} in Invest` : null;
+ *  as coins lost. null while the wallet is empty. OSD has no balance until
+ *  brokers arrive, so it reads 0.00. */
+export function investWalletSummary(s: InvestState): { sbd: string; osd: string } | null {
+  if (s.sbd_cents <= 0) return null;
+  return { sbd: `🍓 ${formatSbd(s.sbd_cents)}`, osd: '🐙 OSD 0.00' };
 }
 
 /** Whole coins an SBD amount is worth. */

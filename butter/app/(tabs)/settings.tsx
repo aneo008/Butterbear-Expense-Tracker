@@ -15,7 +15,7 @@ import { VERSION_LABEL } from '../../src/lib/version';
 import * as Haptics from '../../src/lib/haptics';
 import { Alert } from '../../src/lib/dialog';
 import { useExpenseStore } from '../../src/store/useExpenseStore';
-import { investedCoinsNote } from '../../src/constants/currencies';
+import { investWalletSummary } from '../../src/constants/currencies';
 import {
   getAllExpenses,
   getAllCategories,
@@ -55,7 +55,7 @@ const DEV_KEY = 'dev_unlocked';
 
 export default function SettingsScreen() {
   const gameState = useExpenseStore(s => s.gameState);
-  const investNote = investedCoinsNote(useExpenseStore(s => s.investState));
+  const wallet = investWalletSummary(useExpenseStore(s => s.investState));
   const loadData = useExpenseStore(s => s.loadData);
   const leaveDevSandbox = useExpenseStore(s => s.leaveDevSandbox);
   const router = useRouter();
@@ -320,9 +320,14 @@ export default function SettingsScreen() {
         <View style={styles.card}>
           <Text style={styles.statRow}>🔥 Longest streak: {gameState.longest_streak} days</Text>
           <Text style={styles.statRow}>📝 Total entries: {gameState.total_entries}</Text>
-          <Text style={styles.statRow}>
-            🪙 Total coins: {gameState.coins}{investNote ? `  (${investNote})` : ''}
-          </Text>
+          <Text style={styles.statRow}>🪙 Total coins: {gameState.coins}</Text>
+          {wallet && (
+            <>
+              <Text style={styles.statRow}>Invest wallet:</Text>
+              <Text style={styles.statRow}>    {wallet.sbd}</Text>
+              <Text style={styles.statRow}>    {wallet.osd}</Text>
+            </>
+          )}
         </View>
 
         {/* Developer section — appears once unlocked via the version footer */}
