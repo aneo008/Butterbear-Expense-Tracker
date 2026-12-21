@@ -12,9 +12,19 @@ Everything that has shipped, **newest first**. What is planned next lives in
 
 ---
 
-## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0` shipped; prices, brokers and learn stages to come)*
+## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0`–`v1.9.1` shipped; prices, brokers and learn stages to come)*
 Learn investing with pretend money earned by logging. Shipped in stages so each one is useful
 alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
+
+### `v1.9.1` — Patch notes, any time *(2026-12-21)*
+- ✨ **Settings → Patch notes.** A new row under Help opens every release's notes, newest first,
+  each headed with its version and date ("v1.9.0 · 21 Dec 2026"); scroll for older ones. Before
+  this, notes appeared once in the What's New popup and couldn't be reopened. It reuses
+  `WhatsNewSheet` (new `showAll` mode, `allReleases()` / `releaseHeading()` in
+  `src/lib/changelog.ts`); the launch popup is unchanged apart from also showing dates.
+  v1.4.1–v1.4.5 have no recorded date, so they show the version only.
+- 🔧 Invest's later stages move up one number: Prices `v1.9.2`, Brokers & trading `v1.9.3`,
+  Learn & FX `v1.9.4`.
 
 ### `v1.9.0` — Meet the bunnies *(2026-12-21)*
 - ✨ **The Shop's Invest card is open.** It leads to a new `/invest` wallet screen (a stack

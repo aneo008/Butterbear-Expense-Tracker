@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Modal, ScrollView } from 'react-native';
 import { getMeta, setMeta } from '../db/queries';
 import { APP_VERSION } from '../lib/version';
-import { releasesSince } from '../lib/changelog';
+import { releasesSince, allReleases, releaseHeading } from '../lib/changelog';
 import { RELEASES, Release, ChangeTag } from '../constants/changelog';
 import { colors, radius, fonts, cardShadow } from '../constants/theme';
 
@@ -19,6 +19,9 @@ type Props = {
   // v1.7.0: launch-popup chaining — fires once this sheet is done for this launch
   // (shown-and-dismissed, or decided not to show). Never fires in dev mode.
   onSettled?: () => void;
+  // v1.9.1: Settings → Patch notes. With forceVisible, list every release
+  // (newest first) instead of only the ones newer than a floor.
+  showAll?: boolean;
 };
 
 const TAG_META: Record<ChangeTag, { label: string; bg: string; fg: string }> = {
@@ -29,7 +32,7 @@ const TAG_META: Record<ChangeTag, { label: string; bg: string; fg: string }> = {
 
 // Tapping the 🪙/🔥 chips, etc. don't trigger this — it fires itself on launch
 // (from Home) when the app is newer than what the user last saw.
-export default function WhatsNewSheet({ forceVisible, onForceClose, previewSeen, onSettled }: Props) {
+export default function WhatsNewSheet({ forceVisible, onForceClose, previewSeen, onSettled, showAll }: Props) {
   const controlled = forceVisible !== undefined;
 
   const [autoVisible, setAutoVisible] = useState(false);
@@ -80,7 +83,7 @@ export default function WhatsNewSheet({ forceVisible, onForceClose, previewSeen,
   const previewFloor = previewSeen || APP_VERSION;
 
   const visible = controlled ? !!forceVisible : autoVisible;
-  const shown = controlled ? releasesSince(previewFloor) : releases;
+  const shown = controlled ? (showAll ? allReleases() : releasesSince(previewFloor)) : releases;
 
   if (!visible) return null;
 
@@ -88,12 +91,14 @@ export default function WhatsNewSheet({ forceVisible, onForceClose, previewSeen,
     <Modal transparent animationType="fade" visible onRequestClose={dismiss}>
       <Pressable style={styles.overlay} onPress={dismiss}>
         <Pressable style={styles.card} onPress={() => {}}>
-          <Text style={styles.emoji}>🎉</Text>
-          <Text style={styles.title}>What's new</Text>
+          <Text style={styles.emoji}>{showAll ? '📜' : '🎉'}</Text>
+          <Text style={styles.title}>{showAll ? 'Patch notes' : "What's new"}</Text>
           <Text style={styles.subtitle}>
-            {shown.length === 0
-              ? "You're all caught up — nothing new 🧈"
-              : 'Here’s what changed since you were last here 🧈'}
+            {showAll
+              ? 'Every update, newest first 🧈'
+              : shown.length === 0
+                ? "You're all caught up — nothing new 🧈"
+                : 'Here’s what changed since you were last here 🧈'}
           </Text>
 
           <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
@@ -101,7 +106,7 @@ export default function WhatsNewSheet({ forceVisible, onForceClose, previewSeen,
               <View key={rel.version} style={styles.section}>
                 <View style={styles.sectionHead}>
                   <Text style={styles.sectionTitle}>{rel.title}</Text>
-                  <Text style={styles.sectionVer}>v{rel.version}</Text>
+                  <Text style={styles.sectionVer}>{releaseHeading(rel)}</Text>
                 </View>
                 {rel.items.map((item, i) => (
                   <View key={i} style={styles.itemRow}>
@@ -147,7 +152,7 @@ const styles = StyleSheet.create({
   scrollBody: { paddingVertical: 4, gap: 18 },
 
   section: { gap: 8 },
-  sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  sectionHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 8 },
   sectionTitle: { fontFamily: fonts.displaySemi, fontSize: 16, color: colors.textBrown },
   sectionVer: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.textSoft },
 

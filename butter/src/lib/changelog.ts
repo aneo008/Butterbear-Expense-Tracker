@@ -22,3 +22,23 @@ export function compareVersions(a: string, b: string): number {
 export function releasesSince(floor: string): Release[] {
   return RELEASES.filter(r => compareVersions(r.version, floor) > 0);
 }
+
+// v1.9.1: Settings → Patch notes shows every release, newest first.
+export function allReleases(): Release[] {
+  return [...RELEASES].sort((a, b) => compareVersions(b.version, a.version));
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** '2026-12-21' → '21 Dec 2026'; null when the release has no recorded date. */
+export function formatReleaseDate(iso: string | undefined): string | null {
+  const m = iso ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso) : null;
+  if (!m) return null;
+  return `${parseInt(m[3], 10)} ${MONTHS[parseInt(m[2], 10) - 1]} ${m[1]}`;
+}
+
+/** 'v1.9.0 · 21 Dec 2026', or just 'v1.4.1' when the date isn't known. */
+export function releaseHeading(rel: Release): string {
+  const date = formatReleaseDate(rel.date);
+  return date ? `v${rel.version} · ${date}` : `v${rel.version}`;
+}

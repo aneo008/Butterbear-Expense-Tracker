@@ -26,6 +26,7 @@ import {
   setMeta,
 } from '../../src/db/queries';
 import TutorialSheet from '../../src/components/TutorialSheet';
+import WhatsNewSheet from '../../src/components/WhatsNewSheet';
 import { parseBackup } from '../../src/lib/backup';
 import { exportBackupFile, LAST_BACKUP_KEY } from '../../src/lib/exportBackup';
 import { expensesToCSV } from '../../src/lib/csv';
@@ -63,6 +64,7 @@ export default function SettingsScreen() {
   const [busy, setBusy] = useState(false);
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
 
   // Dev-mode unlock: tap the version footer 7×.
   const [devUnlocked, setDevUnlocked] = useState(() => getMeta(DEV_KEY) === '1');
@@ -277,6 +279,15 @@ export default function SettingsScreen() {
           </View>
           <Text style={styles.chevron}>›</Text>
         </TouchableOpacity>
+        {/* v1.9.1: every release's notes, newest first */}
+        <TouchableOpacity style={styles.action} onPress={() => setNotesOpen(true)} accessibilityLabel="patch-notes">
+          <Text style={styles.actionIcon}>📜</Text>
+          <View style={styles.actionMid}>
+            <Text style={styles.actionTitle}>Patch notes</Text>
+            <Text style={styles.actionSub}>Every update, with its version and date</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </TouchableOpacity>
 
         {/* Export */}
         <Text style={styles.sectionHeader}>Back up & export</Text>
@@ -362,6 +373,7 @@ export default function SettingsScreen() {
       </ScrollView>
 
       <TutorialSheet forceVisible={tutorialOpen} onForceClose={() => setTutorialOpen(false)} />
+      <WhatsNewSheet showAll forceVisible={notesOpen} onForceClose={() => setNotesOpen(false)} />
     </SafeAreaView>
   );
 }

@@ -17,6 +17,15 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.9.1',
+    pass: 'Phase 9',
+    title: 'Patch notes, any time',
+    date: '2026-12-21',
+    items: [
+      { tag: 'new', text: 'Missed an update? Settings → Patch notes now lists every update, newest first, with its version and date. Scroll down for older ones.' },
+    ],
+  },
+  {
     version: '1.9.0',
     pass: 'Phase 9',
     title: 'Meet the bunnies',
