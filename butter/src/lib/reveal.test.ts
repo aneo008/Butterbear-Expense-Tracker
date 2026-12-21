@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { revealSpec, wearBoughtItem } from './reveal';
+import { revealSpec, wearBoughtItem, revealTap } from './reveal';
 import { TIER_META, StoreItem } from '../constants/storeItems';
 
 describe('revealSpec — the celebration grows with rarity', () => {
   it('basic is a quick pop', () => {
-    expect(revealSpec('basic')).toEqual({ durationMs: 600, glowRing: false, rays: false, rayColor: null, confetti: false, haptic: 'light' });
+    expect(revealSpec('basic')).toEqual({ durationMs: 600, sparkle: true, glowRing: false, rays: false, rayColor: null, confetti: false, haptic: 'light' });
   });
   it('rare adds a glow ring', () => {
     expect(revealSpec('rare')).toMatchObject({ glowRing: true, rays: false, haptic: 'medium' });
@@ -31,5 +31,16 @@ describe('wearBoughtItem', () => {
     const r = wearBoughtItem({ head: 'bow' }, { head: 'bow', body: 'dress' }, skirt);
     expect(r.save).toEqual({ head: 'bow', bottom: 'test_skirt' });
     expect(r.fitting).toEqual({ head: 'bow', bottom: 'test_skirt' });
+  });
+});
+
+describe('revealTap — taps before the reveal settles only skip', () => {
+  it('a tap anywhere while it plays skips to the end', () => {
+    expect(revealTap(false, 'backdrop')).toBe('skip');
+    expect(revealTap(false, 'card')).toBe('skip');
+  });
+  it('once settled, the backdrop closes and the card does nothing', () => {
+    expect(revealTap(true, 'backdrop')).toBe('close');
+    expect(revealTap(true, 'card')).toBe('none');
   });
 });

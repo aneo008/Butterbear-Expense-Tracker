@@ -31,6 +31,9 @@ describe('validateItemSvg', () => {
     ['external url()', wrap('<g id="front"><rect fill="url(https://x)"/></g>')],
     ['style block', wrap('<style>rect{fill:red}</style><g id="front"><rect/></g>')],
     ['foreignObject', wrap('<g id="front"><foreignObject/></g>')],
+    ['single-quoted external href', wrap("<g id=\"front\"><use href='https://evil/x.svg#p'/></g>")],
+    ['unquoted external xlink', wrap('<g id="front"><use xlink:href=https://evil/x.svg#p /></g>')],
+    ['feImage', wrap('<filter id="f"><feImage href="#p"/></filter><g id="front"><rect filter="url(#f)"/></g>')],
   ];
   for (const [name, svg] of bad) {
     it(`rejects ${name}, naming the file`, () => {

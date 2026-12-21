@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Modal, Animated, Easing, Platform } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { StoreItem, TIER_META, itemThumbSvg } from '../constants/storeItems';
-import { revealSpec } from '../lib/reveal';
+import { revealSpec, revealTap } from '../lib/reveal';
 import * as Haptics from '../lib/haptics';
 import ConfettiBurst from './ConfettiBurst';
 import { colors, radius, fonts, cardShadow } from '../constants/theme';
@@ -22,6 +22,11 @@ const NATIVE = Platform.OS !== 'web';
 const TILE = 120;
 const RAYS = 12;
 
+// Four soft four-point twinkles around the tile.
+const star = (x: number, y: number, r: number) =>
+  `<path d="M${x},${y - r} Q${x},${y} ${x + r},${y} Q${x},${y} ${x},${y + r} Q${x},${y} ${x - r},${y} Q${x},${y} ${x},${y - r} Z" fill="#F5C45E"/>`;
+const SPARKLES = `<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">${star(38, 40, 9)}${star(186, 58, 7)}${star(30, 150, 6)}${star(180, 160, 9)}</svg>`;
+
 function raysSvg(color: string): string {
   const wedges = Array.from({ length: RAYS }, (_, i) => {
     const a0 = (i / RAYS) * Math.PI * 2;
@@ -36,6 +41,7 @@ export default function PurchaseRevealSheet({ item, onWear, onClose }: Props) {
   const t = useRef(new Animated.Value(0)).current;      // 0 → 1 over the reveal
   const spin = useRef(new Animated.Value(0)).current;   // ray rotation loop
   const [confettiKey, setConfettiKey] = useState(0);
+  const [settled, setSettled] = useState(false);       // reveal finished → buttons live
   const impactDone = useRef(false);
 
   useEffect(() => {
@@ -44,9 +50,11 @@ export default function PurchaseRevealSheet({ item, onWear, onClose }: Props) {
     t.setValue(0);
     spin.setValue(0);
     impactDone.current = false;
+    setSettled(false);
     const impactAt = spec.durationMs * 0.3;
     const impact = setTimeout(fireImpact, impactAt);
-    Animated.timing(t, { toValue: 1, duration: spec.durationMs, easing: Easing.linear, useNativeDriver: NATIVE }).start();
+    Animated.timing(t, { toValue: 1, duration: spec.durationMs, easing: Easing.linear, useNativeDriver: NATIVE })
+      .start(({ finished }) => { if (finished) setSettled(true); });
     const loop = Animated.loop(
       Animated.timing(spin, { toValue: 1, duration: 9000, easing: Easing.linear, useNativeDriver: NATIVE })
     );
@@ -73,6 +81,12 @@ export default function PurchaseRevealSheet({ item, onWear, onClose }: Props) {
     t.stopAnimation();
     t.setValue(1);
     fireImpact();
+    setSettled(true);
+  }
+  function tap(where: 'backdrop' | 'card') {
+    const action = revealTap(settled, where);
+    if (action === 'skip') skip();
+    else if (action === 'close') onClose();
   }
 
   const glowOpacity = t.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] });
@@ -83,12 +97,17 @@ export default function PurchaseRevealSheet({ item, onWear, onClose }: Props) {
 
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <Pressable style={styles.overlay} onPress={onClose}>
-        <Pressable style={styles.card} onPress={skip} accessibilityLabel="purchase-reveal">
+      <Pressable style={styles.overlay} onPress={() => tap('backdrop')}>
+        <Pressable style={styles.card} onPress={() => tap('card')} accessibilityLabel="purchase-reveal">
           <View style={styles.stage}>
             {spec.rays && spec.rayColor && (
               <Animated.View pointerEvents="none" style={[styles.rays, { opacity: glowOpacity, transform: [{ rotate }] }]}>
                 <SvgXml xml={raysSvg(spec.rayColor)} width="100%" height="100%" />
+              </Animated.View>
+            )}
+            {spec.sparkle && (
+              <Animated.View pointerEvents="none" style={[styles.sparkles, { opacity: textOpacity }]}>
+                <SvgXml xml={SPARKLES} width="100%" height="100%" />
               </Animated.View>
             )}
             {spec.glowRing && (
@@ -103,7 +122,8 @@ export default function PurchaseRevealSheet({ item, onWear, onClose }: Props) {
             {spec.confetti && <ConfettiBurst playKey={confettiKey} size={260} />}
           </View>
 
-          <Animated.View style={[styles.words, { opacity: textOpacity }]}>
+          {/* Buttons ignore touches until the reveal settles (invisible views still get taps). */}
+          <Animated.View pointerEvents={settled ? 'auto' : 'none'} style={[styles.words, { opacity: textOpacity }]}>
             <View style={[styles.badge, { backgroundColor: tier.badgeBg }]}>
               <Text style={[styles.badgeText, { color: tier.badgeText }]}>{tier.label}</Text>
             </View>
@@ -132,6 +152,7 @@ const styles = StyleSheet.create({
   },
   stage: { width: 220, height: 200, alignItems: 'center', justifyContent: 'center' },
   rays: { position: 'absolute', width: 300, height: 300 },
+  sparkles: { position: 'absolute', width: 220, height: 200 },
   ring: { position: 'absolute', width: TILE + 56, height: TILE + 56, borderRadius: (TILE + 56) / 2 },
   tile: { width: TILE, height: TILE, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1, borderColor: '#00000010' },
   words: { alignItems: 'center', alignSelf: 'stretch' },

@@ -51,11 +51,12 @@ export function validateItemSvg(svgText, fileName, { held }) {
   const say = msg => errors.push(`${fileName}: ${msg}`);
   const forbidden = [
     [/<\s*script\b/i, 'contains <script>'],
-    [/<\s*image\b/i, 'contains <image> (embedded pictures are not allowed)'],
+    [/<\s*(?:fe)?image\b/i, 'contains <image>/<feImage> (embedded pictures are not allowed)'],
     [/<\s*foreignObject\b/i, 'contains <foreignObject>'],
     [/<\s*style\b/i, 'contains a <style> block — use fill/stroke attributes'],
     [/\son[a-z]+\s*=/i, 'contains an event attribute (on…=)'],
-    [/\b(?:xlink:)?href\s*=\s*"(?!#)/i, 'links to something outside the file (href must start with #)'],
+    // Any quoting (double, single or none): the value must start with #.
+    [/\b(?:xlink:)?href\s*=\s*(?:"(?!#)|'(?!#)|[^"'\s#])/i, 'links to something outside the file (href must start with #)'],
     [/url\(\s*['"]?(?!#)/i, 'uses url() pointing outside the file'],
   ];
   for (const [re, msg] of forbidden) if (re.test(svgText)) say(msg);
