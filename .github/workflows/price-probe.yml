@@ -5,7 +5,7 @@ name: Research fetch (throwaway)
 on:
   push:
     branches: ['claude/**']
-    paths: ['research/byok-probe.mjs']
+    paths: ['research/page-fetch.mjs']
 
 permissions:
   contents: read
@@ -21,4 +21,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node research/byok-probe.mjs
+      - run: node research/page-fetch.mjs

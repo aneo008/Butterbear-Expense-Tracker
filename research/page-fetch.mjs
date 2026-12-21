@@ -2,12 +2,13 @@
 // GitHub's servers (the dev sandbox can't reach them) and prints the passages
 // around fee and licensing keywords, so they can be quoted word for word.
 const PAGES = [
-  ['yahoo-tos', 'https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html', 'terms'],
-  ['yahoo-ydn-guidelines', 'https://legal.yahoo.com/us/en/yahoo/guidelines/ydn/index.html', 'terms'],
+  ['google-tos', 'https://policies.google.com/terms?hl=en', 'terms'],
+  ['google-finance-disclaimer', 'https://www.google.com/googlefinance/disclaimer?hl=en', 'terms'],
+  ['googlefinance-function', 'https://support.google.com/docs/answer/3093281?hl=en', 'terms'],
 ];
 const KEYS = {
   fee: /spread|exchange rate|rate|platform fee|minimum|min\.|fraction|conver|currency|custody|inactiv|withdraw|transfer|settlement|SEC fee|FINRA|TAF|0\.99|per share|per order|trade value/gi,
-  terms: /scrap|automated|robot|spider|crawl|financial data|market data|stock|quotes|redistribut|display|commercial|personal use|non-commercial|attribut|publish|third part|end user|internal use|free plan|basic plan|licen[cs]e|reuse|re-use|source is acknowledged|widget|you may not|you shall not|grant|per month|\/month/gi,
+  terms: /informational purposes|delayed|not for trading|scrap|automated|robot|spider|crawl|financial data|market data|stock|quotes|redistribut|display|commercial|personal use|non-commercial|attribut|publish|third part|end user|internal use|free plan|basic plan|licen[cs]e|reuse|re-use|source is acknowledged|widget|you may not|you shall not|grant|per month|\/month/gi,
 };
 const toText = html => html
   .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
