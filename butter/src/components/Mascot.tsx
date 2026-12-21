@@ -93,6 +93,10 @@ const Mascot = forwardRef<MascotHandle, Props>(({ mood, size = 200, equipped, fa
         <View style={layer}>
           <SvgXml key={bodyKey} xml={layers.body} width="100%" height="100%" />
         </View>
+        {/* bottom (skirt): over torso, under the top so its hem covers the waistband */}
+        <View style={layer}>
+          <SvgXml key={`bo-${facing}-${equip.bottom ?? ''}`} xml={layers.bottomItem} width="100%" height="100%" />
+        </View>
         {/* body garment: over torso, UNDER the arms (paws poke out) */}
         <View style={layer}>
           <SvgXml key={bodyItemKey} xml={layers.bodyItem} width="100%" height="100%" />

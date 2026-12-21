@@ -14,7 +14,8 @@ import {
 import { SvgXml } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { useExpenseStore } from '../src/store/useExpenseStore';
-import { STORE_ITEMS, Slot, EquippedMap, StoreItem, TIER_META, itemThumbSvg } from '../src/constants/storeItems';
+import { STORE_ITEMS, ITEMS_BY_ID, Slot, EquippedMap, StoreItem, TIER_META, itemThumbSvg } from '../src/constants/storeItems';
+import { applyEquip } from '../src/lib/equip';
 import Mascot, { MascotHandle } from '../src/components/Mascot';
 import MarqueeText from '../src/components/MarqueeText';
 import ConfirmItemSheet from '../src/components/ConfirmItemSheet';
@@ -34,11 +35,12 @@ const SLOT_FILTERS: Array<{ label: string; value: SlotFilter }> = [
   { label: 'Face', value: 'face' },
   { label: 'Neck', value: 'neck' },
   { label: 'Body', value: 'body' },
+  { label: 'Bottoms', value: 'bottom' },
   { label: 'Held', value: 'held' },
 ];
 
 const SLOT_LABELS: Record<Slot, string> = {
-  head: 'Head', face: 'Face', neck: 'Neck', body: 'Body', held: 'Held',
+  head: 'Head', face: 'Face', neck: 'Neck', body: 'Body', bottom: 'Bottoms', held: 'Held',
 };
 
 // Podium shadow — two stacked ellipses
@@ -152,7 +154,7 @@ export default function ClosetScreen() {
 
   // ── Fitting mutations (local — no DB write) ──────────────────────────────────
   function fitItem(itemId: string, slot: Slot) {
-    setFittingEquipped(prev => ({ ...prev, [slot]: itemId }));
+    setFittingEquipped(prev => applyEquip(prev, ITEMS_BY_ID[itemId] ?? { id: itemId, slot }));
   }
   function removeFit(slot: Slot) {
     setFittingEquipped(prev => { const n = { ...prev }; delete n[slot]; return n; });

@@ -21,7 +21,8 @@ import {
   DevPatch,
   StorageStatus,
 } from './types';
-import { Slot, EquippedMap } from '../constants/storeItems';
+import { Slot, EquippedMap, ITEMS_BY_ID } from '../constants/storeItems';
+import { applyEquip } from '../lib/equip';
 
 export type { StorageStatus, Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
 
@@ -1000,7 +1001,7 @@ export function equipItem(itemId: string, slot: Slot): void {
   resync();
   let equipped: EquippedMap;
   try { equipped = JSON.parse(db.game_state.equipped_items); } catch { equipped = {}; }
-  equipped[slot] = itemId;
+  equipped = applyEquip(equipped, ITEMS_BY_ID[itemId] ?? { id: itemId, slot });
   db.game_state.equipped_items = JSON.stringify(equipped);
   persist();
 }

@@ -23,6 +23,7 @@ export type MascotLayers = {
   leftArm: string;
   rightArm: string;
   body: string;        // base torso
+  bottomItem: string;  // equipped bottom (skirt), under the body garment
   bodyItem: string;    // equipped body garment (over torso, under arms)
   leftSleeve: string;  // body garment's sleeve, drawn over the left arm
   rightSleeve: string; // body garment's sleeve, drawn over the right arm
@@ -276,6 +277,7 @@ export function getLayers(
   const headFrag = itemFragment(equipped, 'head', facing);
   const neckFrag = itemFragment(equipped, 'neck', facing);
   const bodyFrag = itemFragment(equipped, 'body', facing);
+  const bottomFrag = itemFragment(equipped, 'bottom', facing);
   const faceFrag = facing === 'front' ? itemFragment(equipped, 'face', 'front') : '';
   const heldRaw = facing === 'front' ? itemFragment(equipped, 'held', 'front') : '';
   // Anchor the held item to the current paw position so it follows a wave/hop.
@@ -289,6 +291,7 @@ export function getLayers(
       leftArm: getArm('left', armPose, 'back'),
       rightArm: getArm('right', armPose, 'back'),
       body: svg(BODY_BACK),
+      bottomItem: svg(bottomFrag),
       bodyItem: svg(bodyFrag),
       leftSleeve: svg(sleeve.left),
       rightSleeve: svg(sleeve.right),
@@ -304,6 +307,7 @@ export function getLayers(
     leftArm: getArm('left', armPose, 'front'),
     rightArm: getArm('right', armPose, 'front'),
     body: svg(BODY_FRONT),
+    bottomItem: svg(bottomFrag),
     bodyItem: svg(bodyFrag),
     leftSleeve: svg(sleeve.left),
     rightSleeve: svg(sleeve.right),

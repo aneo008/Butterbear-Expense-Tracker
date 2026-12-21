@@ -10,7 +10,7 @@
 
 import { ITEM_ART, SleeveSet } from './itemArt.generated';
 
-export type Slot = 'head' | 'face' | 'neck' | 'body' | 'held';
+export type Slot = 'head' | 'face' | 'neck' | 'body' | 'bottom' | 'held';
 
 // Item rarity, borrowed from the universal game loot ladder (Genshin's
 // gray→green→blue→gold tiles, MapleStory's grade colors): the price tier is
@@ -27,6 +27,7 @@ export type StoreItem = {
   front: string;       // SVG fragment (front view)
   back?: string;       // SVG fragment (back view); defaults handled in getLayers
   sleeves?: SleeveSet; // body garments only: sleeve frames that follow the arm poses
+  onePiece?: true;     // body garment that covers the legs too — can't be worn with a bottom
 };
 
 // Rarity presentation. `tile` = the backing color behind the item thumbnail;
@@ -46,6 +47,7 @@ const SLOT_THUMB: Record<Slot, string> = {
   face: '62 62 116 116',
   neck: '72 142 96 96',
   body: '48 150 144 144',
+  bottom: '48 180 144 144',
   held: '-21 -21 42 42',
 };
 
@@ -71,10 +73,10 @@ const CATALOG: Omit<StoreItem, 'front' | 'back' | 'sleeves'>[] = [
   // Premium (blue)
   { id: 'tiara', name: 'Tiara', slot: 'head', price: 500, tier: 'premium' },
   { id: 'pearls', name: 'Pearl Necklace', slot: 'neck', price: 650, tier: 'premium' },
-  { id: 'overalls', name: 'Denim Overalls', slot: 'body', price: 800, tier: 'premium' },
+  { id: 'overalls', name: 'Denim Overalls', slot: 'body', price: 800, tier: 'premium', onePiece: true },
   { id: 'crown', name: 'Gold Crown', slot: 'head', price: 1000, tier: 'premium' },
   // Prestige (gold) — capstone
-  { id: 'dress', name: 'Frilled Dress', slot: 'body', price: 2200, tier: 'prestige' },
+  { id: 'dress', name: 'Frilled Dress', slot: 'body', price: 2200, tier: 'prestige', onePiece: true },
 ];
 
 export const STORE_ITEMS: StoreItem[] = CATALOG.map(meta => {
