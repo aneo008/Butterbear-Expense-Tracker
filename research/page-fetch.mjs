@@ -2,11 +2,15 @@
 // GitHub's servers (the dev sandbox can't reach them) and prints the passages
 // around fee and licensing keywords, so they can be quoted word for word.
 const PAGES = [
-  ['google-tos', 'https://policies.google.com/terms?hl=en', 'terms'],
-  ['google-finance-disclaimer', 'https://www.google.com/googlefinance/disclaimer?hl=en', 'terms'],
-  ['googlefinance-function', 'https://support.google.com/docs/answer/3093281?hl=en', 'terms'],
+  ['voo', 'https://investor.vanguard.com/investment-products/etfs/profile/voo', 'etf'],
+  ['voo-advisors', 'https://advisors.vanguard.com/investments/products/voo/vanguard-sp-500-etf', 'etf'],
+  ['ewj', 'https://www.ishares.com/us/products/239665/ishares-msci-japan-etf', 'etf'],
+  ['ewy', 'https://www.ishares.com/us/products/239681/ishares-msci-south-korea-capped-etf', 'etf'],
+  ['fxi', 'https://www.ishares.com/us/products/239536/ishares-china-largecap-etf', 'etf'],
+  ['ewz', 'https://www.ishares.com/us/products/239612/ishares-msci-brazil-capped-etf', 'etf'],
 ];
 const KEYS = {
+  etf: /expense ratio|net expense|benchmark|seeks to track|tracks the|index fund|underlying index/gi,
   fee: /spread|exchange rate|rate|platform fee|minimum|min\.|fraction|conver|currency|custody|inactiv|withdraw|transfer|settlement|SEC fee|FINRA|TAF|0\.99|per share|per order|trade value/gi,
   terms: /informational purposes|delayed|not for trading|scrap|automated|robot|spider|crawl|financial data|market data|stock|quotes|redistribut|display|commercial|personal use|non-commercial|attribut|publish|third part|end user|internal use|free plan|basic plan|licen[cs]e|reuse|re-use|source is acknowledged|widget|you may not|you shall not|grant|per month|\/month/gi,
 };
