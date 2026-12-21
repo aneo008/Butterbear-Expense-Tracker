@@ -2,14 +2,13 @@
 // GitHub's servers (the dev sandbox can't reach them) and prints the passages
 // around fee and licensing keywords, so they can be quoted word for word.
 const PAGES = [
-  ['voo', 'https://investor.vanguard.com/investment-products/etfs/profile/voo', 'etf'],
-  ['voo-advisors', 'https://advisors.vanguard.com/investments/products/voo/vanguard-sp-500-etf', 'etf'],
-  ['ewj', 'https://www.ishares.com/us/products/239665/ishares-msci-japan-etf', 'etf'],
-  ['ewy', 'https://www.ishares.com/us/products/239681/ishares-msci-south-korea-capped-etf', 'etf'],
-  ['fxi', 'https://www.ishares.com/us/products/239536/ishares-china-largecap-etf', 'etf'],
-  ['ewz', 'https://www.ishares.com/us/products/239612/ishares-msci-brazil-capped-etf', 'etf'],
+  ['ig-stocks', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks', 'learn'],
+  ['ig-etfs', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-1', 'learn'],
+  ['ig-etf-glossary', 'https://www.investor.gov/introduction-investing/investing-basics/glossary/exchange-traded-funds-etfs', 'learn'],
+  ['ms-what-is-investing', 'https://www.moneysense.gov.sg/investments/what-is-investing/', 'learn'],
 ];
 const KEYS = {
+  learn: /share|stock|ownership|own a|exchange-traded|ETF|index|basket|diversif|dividend|volatil|price/gi,
   etf: /expense ratio|net expense|benchmark|seeks to track|tracks the|index fund|underlying index/gi,
   fee: /spread|exchange rate|rate|platform fee|minimum|min\.|fraction|conver|currency|custody|inactiv|withdraw|transfer|settlement|SEC fee|FINRA|TAF|0\.99|per share|per order|trade value/gi,
   terms: /informational purposes|delayed|not for trading|scrap|automated|robot|spider|crawl|financial data|market data|stock|quotes|redistribut|display|commercial|personal use|non-commercial|attribut|publish|third part|end user|internal use|free plan|basic plan|licen[cs]e|reuse|re-use|source is acknowledged|widget|you may not|you shall not|grant|per month|\/month/gi,
@@ -33,6 +32,6 @@ for (const [id, url, kind] of PAGES) {
   for (const s of spans) { const l = merged.at(-1); if (l && s[0] <= l[1]) l[1] = Math.max(l[1], s[1]); else merged.push([...s]); }
   let out = merged.map(([a, b]) => '… ' + text.slice(a, b) + ' …').join('\n');
   if (!out) out = '(no keyword hits) ' + text.slice(0, 400);
-  console.log(out.slice(0, 7000));
+  console.log(kind === 'learn' ? text.slice(0, 20000) : out.slice(0, 7000));
   await new Promise(r => setTimeout(r, 1000));
 }
