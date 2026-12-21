@@ -10,6 +10,8 @@ import CurrencyBadge from '../src/components/CurrencyBadge';
 import InvestConvertSheet from '../src/components/InvestConvertSheet';
 import CardDeckSheet from '../src/components/CardDeckSheet';
 import LearnShelf from '../src/components/LearnShelf';
+import Watchlist from '../src/components/Watchlist';
+import { usePrices } from '../src/lib/usePrices';
 import { colors, radius, fonts, cardShadow } from '../src/constants/theme';
 
 // v1.9.0 Invest — the wallet. Opened from the Shop's Invest card (a stack route,
@@ -37,6 +39,7 @@ export default function InvestScreen() {
   const jitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [deck, setDeck] = useState<Deck | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const prices = usePrices();
 
   // First open: the tour cards not yet seen, once.
   useEffect(() => {
@@ -139,6 +142,15 @@ export default function InvestScreen() {
         <View style={styles.osd}>
           <CurrencyBadge currency="OSD" label="OSD · arrives with brokers" />
         </View>
+
+        <Text style={styles.section}>Watchlist</Text>
+        <Watchlist
+          data={prices.data}
+          loading={prices.loading}
+          error={prices.error}
+          fromCache={prices.fromCache}
+          onRefresh={prices.refresh}
+        />
 
         <Text style={styles.section}>Learn</Text>
         <LearnShelf onRewarded={coins => setToast(`+${coins} 🪙 for finishing a lesson`)} />
