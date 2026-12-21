@@ -8,12 +8,18 @@ The owner's own Google Sheet. Butter reads it through "Publish to web" CSV links
 | History | One row per ticker per trading day: Date, Ticker, Open, Close. Filled once for 2025-12-22 to 2026-12-18; after that `butter-prices.gs` adds a row a day |
 | Sources | Where each block of data came from |
 
+## Time zone
+
+**File → Settings → Time zone: (GMT-05:00) New York.** The Today tab's trade times and every
+History date are read in the spreadsheet's time zone, and Butter labels them "New York".
+
 ## Daily updater (Apps Script)
 
 1. In the sheet: **Extensions → Apps Script**.
 2. Replace the editor's contents with `butter-prices.gs`, then **Save**.
 3. Select `appendDailyPrices` and press **Run** once. Approve the permission prompt
-   (it asks to edit this spreadsheet).
+   (it asks to edit this spreadsheet). It's safe at any time: during US trading hours it
+   skips today, because today's price isn't a close yet.
 4. **Triggers** (clock icon) → **Add Trigger** → function `appendDailyPrices`, event source
    **Time-driven**, **Day timer**, at a time just after the US close (4pm New York). The
    form shows times in your account's time zone: in Singapore that is **7am to 8am**

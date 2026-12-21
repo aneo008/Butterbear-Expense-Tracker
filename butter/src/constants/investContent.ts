@@ -177,7 +177,7 @@ export const LESSON_DECKS: LessonDeck[] = [
     title: 'What is an ETF?',
     cards: [
       { emoji: '🏦', title: 'A fund you can trade', body: 'An ETF (exchange-traded fund) pools money from many investors and is bought and sold on a stock exchange, just like a share.' },
-      { emoji: '🧺', title: 'A basket in one buy', body: 'Many ETFs hold a whole basket of investments, so one purchase gives you a market, a sector or a theme.' },
+      { emoji: '🧺', title: 'A basket in one buy', body: 'Many ETFs hold a whole basket of investments, so one purchase gives you a slice of a whole market, sector or theme.' },
       { emoji: '📏', title: 'Following an index', body: 'Some ETFs copy an index instead of trying to beat it. An index tracks a group of investments: the S&P 500 tracks 500 major US companies.' },
       { emoji: '🥚', title: 'Not all eggs in one basket', body: 'Spreading money across many investments means one bad outcome can’t wipe out everything. That is called diversification.' },
     ],
@@ -205,7 +205,7 @@ export const LESSON_DECKS: LessonDeck[] = [
       { emoji: '🍯', title: 'What a dividend is', body: 'A dividend is a payment a company makes to its shareholders, usually out of its profits.' },
       { emoji: '🌱', title: 'Income while you hold', body: 'Dividends are income you earn while you still own the shares, without selling them.' },
       { emoji: '⚠️', title: 'They can stop', body: 'Dividends can change. A company may cut or stop them if profits fall, or keep the money to reinvest instead.' },
-      { emoji: '🧸', title: 'In Butter', body: "Butter doesn't pay pretend dividends yet. Real investors receive them; here you'll just see the price." },
+      { emoji: '🧸', title: 'In Butter', body: "Butter doesn't pay pretend dividends yet. Shareholders of companies that pay them do; here you'll just see the price." },
     ],
     sources: [MONEYSENSE_WHAT_IS_INVESTING],
   },

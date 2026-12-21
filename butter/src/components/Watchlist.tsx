@@ -57,7 +57,7 @@ export default function Watchlist({ data, loading, error, fromCache, onRefresh }
                   </View>
                   <View style={styles.rowRight}>
                     <Text style={styles.price}>{q?.price != null ? `${q.price.toFixed(2)} USD` : '—'}</Text>
-                    {ch && <Text style={[styles.change, { color: ch.up ? '#3E8E72' : colors.warnSoft }]}>{ch.text}</Text>}
+                    {ch && <Text style={[styles.change, { color: ch.up ? colors.upText : colors.downText }]}>{ch.text}</Text>}
                   </View>
                   <Text style={styles.chevron}>›</Text>
                 </Pressable>

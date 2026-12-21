@@ -74,7 +74,7 @@ export default function StockScreen() {
           <Text style={styles.price}>{q?.price != null ? `${q.price.toFixed(2)} USD` : '—'}</Text>
           {ch && (
             <Pressable onPress={() => setTip('change')} accessibilityLabel="tip-change">
-              <Text style={[styles.change, { color: ch.up ? '#3E8E72' : colors.warnSoft }]}>{ch.text} today ⓘ</Text>
+              <Text style={[styles.change, { color: ch.up ? colors.upText : colors.downText }]}>{ch.text} today ⓘ</Text>
             </Pressable>
           )}
           {!data && <Text style={styles.note}>{error ? 'Prices unavailable right now' : 'Loading prices…'}</Text>}
@@ -107,7 +107,7 @@ export default function StockScreen() {
         <Text style={styles.small}>
           {asOf ? `${asOf} · may be delayed up to 20 minutes` : 'Prices may be delayed up to 20 minutes'}
         </Text>
-        <Text style={styles.small}>About and fund facts from:</Text>
+        <Text style={styles.small}>{info.etf?.expenseRatio ? 'Fund facts from:' : 'Read more:'}</Text>
         {info.sources.map(u => (
           <Text key={u} style={styles.link} onPress={() => Linking.openURL(u)}>{u.replace(/^https:\/\//, '')}</Text>
         ))}

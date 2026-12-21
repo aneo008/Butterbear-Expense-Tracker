@@ -32,6 +32,10 @@ describe('parseHistory', () => {
     expect(h.AAPL).toEqual([{ date: '2026-12-17', open: 9, close: 10 }, { date: '2026-12-18', open: 10, close: 11 }]);
     expect(h.VOO).toHaveLength(1);
   });
+  it('keeps one bar per date, the last one written', () => {
+    const h = parseHistory(`${HIST_HEADER}\n2026-12-18,AAPL,10,11\n2026-12-18,AAPL,10,12\n2026-12-19,AAPL,1,2`);
+    expect(h.AAPL).toEqual([{ date: '2026-12-18', open: 10, close: 12 }, { date: '2026-12-19', open: 1, close: 2 }]);
+  });
   it('skips #N/A and blank cells', () => {
     const h = parseHistory(`${HIST_HEADER}\n2026-12-17,AAPL,9,#N/A\n2026-12-18,AAPL,,11\n,AAPL,1,2\n2026-12-19,AAPL,3,4`);
     expect(h.AAPL).toEqual([{ date: '2026-12-19', open: 3, close: 4 }]);

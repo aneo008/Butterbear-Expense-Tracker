@@ -46,6 +46,18 @@ describe('loadPrices', () => {
     expect(store.map.get(PRICE_CACHE_KEY)).toBe(before);
   });
 
+  it('a header-only or all-#N/A load keeps the cache', async () => {
+    await loadPrices(okFetch());
+    const before = store.map.get(PRICE_CACHE_KEY);
+    const allNA = TODAY.replace('Apple Inc,12,13,11,14,11.5,20,5', 'Apple Inc,#N/A,#N/A,#N/A,#N/A,#N/A,#N/A,#N/A');
+    const r1 = await loadPrices(async url => (url === HISTORY_CSV_URL ? HIST : allNA));
+    expect(r1).toMatchObject({ error: 'bad_data', fromCache: true });
+    const r2 = await loadPrices(async url => (url === HISTORY_CSV_URL ? 'Date,Ticker,Open,Close\n' : TODAY));
+    expect(r2).toMatchObject({ error: 'bad_data', fromCache: true });
+    expect(store.map.get(PRICE_CACHE_KEY)).toBe(before);
+    expect(r2.data!.quotes.AAPL.price).toBe(13);
+  });
+
   it('returns null data and an error with no cache', async () => {
     const r = await loadPrices(async () => { throw new Error('down'); });
     expect(r).toEqual({ data: null, fromCache: false, error: 'offline' });

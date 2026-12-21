@@ -61,6 +61,11 @@ export async function loadPrices(fetchText: (url: string) => Promise<string> = d
     if (newer) return { data: newer, fromCache: false, error: null };
   }
   const snap: PriceSnapshot = { history: parseHistory(historyText), quotes: parseToday(todayText), fetchedAt: new Date().toISOString() };
+  // A well-formed but empty sheet (header only, or GOOGLEFINANCE briefly returning #N/A
+  // for every row) must not replace good saved prices.
+  const hasHistory = Object.keys(snap.history).length > 0;
+  const hasPrice = Object.values(snap.quotes).some(q => q.price !== null);
+  if (!hasHistory || !hasPrice) return fallback('bad_data');
   savedId = id;
   latest = snap;
   writeCache(snap);

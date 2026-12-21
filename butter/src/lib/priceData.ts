@@ -59,15 +59,19 @@ function num(cell: string | undefined): number | null {
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 export function parseHistory(text: string): Record<string, DayBar[]> {
-  const out: Record<string, DayBar[]> = {};
+  // One bar per ticker per date: if the sheet ever holds a duplicate row, the last wins.
+  const byTicker: Record<string, Map<string, DayBar>> = {};
   for (const r of parseCsv(text).slice(1)) {
     const [date, ticker, o, c] = r.map(s => (s ?? '').trim());
     const open = num(o);
     const close = num(c);
     if (!ISO.test(date) || !ticker || open === null || close === null) continue;
-    (out[ticker] ??= []).push({ date, open, close });
+    (byTicker[ticker] ??= new Map()).set(date, { date, open, close });
   }
-  for (const t of Object.keys(out)) out[t].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const out: Record<string, DayBar[]> = {};
+  for (const [t, m] of Object.entries(byTicker)) {
+    out[t] = [...m.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  }
   return out;
 }
 
