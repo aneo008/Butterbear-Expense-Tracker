@@ -3,9 +3,10 @@ name: Research fetch (throwaway)
 # v1.9.2 research spike: runs research/price-probe.mjs on GitHub's servers when
 # that file changes on a claude/ branch. Never runs on main; deploys nothing.
 on:
+  workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['research/page-fetch.mjs']
+    paths: ['research/twelvedata-key-test.mjs']
 
 permissions:
   contents: read
@@ -21,4 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node research/page-fetch.mjs
+      - run: node research/twelvedata-key-test.mjs
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
