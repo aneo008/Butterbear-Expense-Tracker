@@ -12,11 +12,11 @@ Everything that has shipped, **newest first**. What is planned next lives in
 
 ---
 
-## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0`–`v1.9.2` shipped, Prices in review; brokers and learn stages to come)*
+## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0`–`v1.9.3` shipped; brokers and learn stages to come)*
 Learn investing with pretend money earned by logging. Shipped in stages so each one is useful
 alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
 
-### `v1.9.3` — Real prices, pretend money *(unreleased)*
+### `v1.9.3` — Real prices, pretend money *(2026-12-22)*
 - ✨ **Watchlist on Invest.** The 14 default tickers (5 ETFs; Tech, Chips, Healthcare,
   Defence) with latest price and day change, grouped with the latest New York
   quote time, with a refresh button. Up moves mint, down moves warm peach.

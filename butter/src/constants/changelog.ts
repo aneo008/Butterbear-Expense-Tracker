@@ -20,6 +20,7 @@ export const RELEASES: Release[] = [
     version: '1.9.3',
     pass: 'Phase 9',
     title: 'Real prices, pretend money',
+    date: '2026-12-22',
     items: [
       { tag: 'new', text: 'Invest now has a watchlist: 14 real US stocks and funds, from Apple to Anthropic, with their latest prices (quotes may be delayed).' },
       { tag: 'new', text: 'Tap any stock for its page: price, the change from its previous close, up to a year of daily bars, and the key numbers, each with a tap-for-tip ⓘ.' },
