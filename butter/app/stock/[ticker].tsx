@@ -21,7 +21,7 @@ export default function StockScreen() {
   const router = useRouter();
   const { ticker = '' } = useLocalSearchParams<{ ticker: string }>();
   const info = stockInfo(String(ticker));
-  const { data, error } = usePrices();
+  const { data, error, loading, fromCache } = usePrices();
   const [range, setRange] = useState<ChartRange>('6M');
   const [tip, setTip] = useState<TipKey | null>(null);
 
@@ -46,7 +46,7 @@ export default function StockScreen() {
   const q = data?.quotes[info.ticker];
   const ch = formatChange(q);
   const bars = data ? seriesFor(info.ticker, data) : [];
-  const asOf = pricesAsOf(data);
+  const asOf = pricesAsOf(data, info.ticker);
 
   const Label = ({ k, text }: { k: TipKey; text: string }) => (
     <Pressable onPress={() => setTip(k)} hitSlop={6} accessibilityLabel={`tip-${k}`} style={styles.labelRow}>
@@ -74,10 +74,16 @@ export default function StockScreen() {
           <Text style={styles.price}>{q?.price != null ? `${q.price.toFixed(2)} USD` : '—'}</Text>
           {ch && (
             <Pressable onPress={() => setTip('change')} accessibilityLabel="tip-change">
-              <Text style={[styles.change, { color: ch.up ? colors.upText : colors.downText }]}>{ch.text} today ⓘ</Text>
+              <Text style={[styles.change, { color: ch.up ? colors.upText : colors.downText }]}>{ch.text} ⓘ</Text>
             </Pressable>
           )}
-          {!data && <Text style={styles.note}>{error ? 'Prices unavailable right now' : 'Loading prices…'}</Text>}
+          {(!data || fromCache) && (
+            <Text style={styles.note} accessibilityLabel="stock-prices-note">
+              {data
+                ? loading ? 'Showing saved prices while refreshing…' : 'Showing saved prices — couldn’t refresh'
+                : loading ? 'Loading prices…' : 'Prices unavailable right now'}
+            </Text>
+          )}
         </View>
 
         <View style={styles.card}>
@@ -103,7 +109,7 @@ export default function StockScreen() {
 
         <View style={[styles.card, styles.grid]}>
           <Stat k="open" label="Open" value={fmt(q?.open)} />
-          <Stat k="prevClose" label="Prev close" value={fmt(q?.prevClose)} />
+          <Stat k="prevClose" label="Previous close" value={fmt(q?.prevClose)} />
           <Stat k="dayRange" label="Day range" value={q ? `${fmt(q.dayLow)} – ${fmt(q.dayHigh)}` : '—'} />
           <Stat k="range52" label="52-week range" value={q ? `${fmt(q.low52)} – ${fmt(q.high52)}` : '—'} />
           {info.etf && <Stat k="tracks" label="Tracks" value={info.etf.tracks} />}
@@ -111,7 +117,7 @@ export default function StockScreen() {
         </View>
 
         <Text style={styles.small}>
-          {asOf ? `${asOf} · may be delayed up to 20 minutes` : 'Prices may be delayed up to 20 minutes'}
+          {asOf ? `${asOf} · may be delayed` : 'Prices may be delayed'}
         </Text>
         <Text style={styles.small}>{info.etf?.expenseRatio ? 'Fund facts from:' : 'Read more:'}</Text>
         {info.sources.map(u => (

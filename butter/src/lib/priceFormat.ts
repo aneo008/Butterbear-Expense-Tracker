@@ -2,12 +2,13 @@
 import { PriceSnapshot, Quote, dayChange } from './priceData';
 import { formatReleaseDate } from './changelog';
 
-/** "Prices as of 21 Dec 2026, 12:14 New York" from the newest quote, or null. */
-export function pricesAsOf(data: PriceSnapshot | null): string | null {
+/** "Prices as of 21 Dec 2026, 12:14 New York" from one ticker or the newest watchlist quote, or null. */
+export function pricesAsOf(data: PriceSnapshot | null, ticker?: string): string | null {
   if (!data) return null;
   let best: Quote | null = null;
-  for (const q of Object.values(data.quotes)) {
-    if (!q.tradeDate) continue;
+  const quotes = ticker ? [data.quotes[ticker]] : Object.values(data.quotes);
+  for (const q of quotes) {
+    if (!q?.tradeDate) continue;
     const key = `${q.tradeDate} ${q.tradeTime ?? ''}`;
     if (!best || key > `${best.tradeDate} ${best.tradeTime ?? ''}`) best = q;
   }

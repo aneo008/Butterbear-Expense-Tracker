@@ -65,12 +65,12 @@ export const INVEST_TOUR: TourStage[] = [
       {
         emoji: '📄',
         title: 'Reading a stock page',
-        body: 'Each page shows the price, how much it moved today, and a few key numbers. Tap any ⓘ to learn what a number means.',
+        body: 'Each page shows the price, how much it moved from the previous close, and a few key numbers. Tap any ⓘ to learn what a number means.',
       },
       {
         emoji: '🕰️',
         title: 'Prices as of…',
-        body: "Prices come from a sheet that updates through the day and may be up to 20 minutes behind. Check the 'Prices as of' line, and tap ↻ to refresh.",
+        body: "Prices come from a sheet that updates through the day and may be delayed. Check the 'Prices as of' line, and tap ↻ to refresh.",
       },
     ],
   },
@@ -204,7 +204,7 @@ export const LESSON_DECKS: LessonDeck[] = [
     emoji: '🔎',
     title: 'Reading a stock page',
     cards: [
-      { emoji: '💵', title: 'Price and change', body: "The big number is the latest price. Under it: how far it moved since yesterday's close." },
+      { emoji: '💵', title: 'Price and change', body: "The big number is the latest price. Under it: how far it moved from the previous close. That reference can include a dividend adjustment." },
       { emoji: '📊', title: 'The daily bars', body: 'Each bar is one trading day, from open to close. Mint: it closed higher than it opened. Peach: lower.' },
       { emoji: '↕️', title: 'Ranges', body: "Day range is today's low to high. The 52-week range shows the past year's low and high, so you can see where today sits." },
       { emoji: '🧾', title: 'Fund facts', body: 'Funds show their investment goals and yearly costs. Index funds also show what they track. Lower fees leave more of your money invested.' },

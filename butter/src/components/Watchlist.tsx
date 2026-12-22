@@ -21,15 +21,17 @@ type Props = {
 export default function Watchlist({ data, loading, error, fromCache, onRefresh }: Props) {
   const router = useRouter();
   const asOf = pricesAsOf(data);
-  const note = error
-    ? data ? "Showing saved prices — couldn't refresh" : 'Prices unavailable right now'
-    : loading && !data ? 'Loading prices…' : null;
+  const note = loading && fromCache
+    ? 'Showing saved prices while refreshing…'
+    : error
+      ? data ? "Showing saved prices — couldn't refresh" : 'Prices unavailable right now'
+      : loading && !data ? 'Loading prices…' : null;
 
   return (
     <View>
       <View style={styles.headRow}>
         <Text style={styles.asOf}>
-          {asOf ? `${asOf} · may be delayed up to 20 minutes` : 'Prices may be delayed up to 20 minutes'}
+          {asOf ? `${asOf} · latest quote, others may be older` : 'Prices may be delayed'}
         </Text>
         <Pressable onPress={onRefresh} hitSlop={8} accessibilityLabel="prices-refresh" style={styles.refresh}>
           <Text style={styles.refreshText}>{loading ? '…' : '↻'}</Text>

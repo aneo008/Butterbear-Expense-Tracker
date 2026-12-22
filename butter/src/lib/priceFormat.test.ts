@@ -27,3 +27,12 @@ describe('formatChange', () => {
     expect(formatChange(undefined)).toBeNull();
   });
 });
+
+it('uses only the selected stock time even when an ETF has a later timestamp', () => {
+  const data = { history: {}, fetchedAt: 'x', quotes: {
+    VOO: q({ tradeDate: '2026-12-21', tradeTime: '20:00' }),
+    TSM: q({ tradeDate: '2026-12-21', tradeTime: '16:00' }),
+  } };
+  expect(pricesAsOf(data, 'TSM')).toBe('Prices as of 21 Dec 2026, 16:00 New York');
+  expect(pricesAsOf(data, 'ANT')).toBeNull();
+});

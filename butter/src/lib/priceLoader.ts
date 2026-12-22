@@ -2,6 +2,7 @@
 // last good copy on this device. The cache is its own storage entry: not part of
 // the Butter database (butter.db.v1), backups or the dev sandbox. Storage errors are
 // swallowed (prices are a convenience; the app must never fail because of them).
+import { WATCHLIST } from '../constants/stocks';
 import { PriceSnapshot, looksLikeCsv, parseHistory, parseToday } from './priceData';
 
 export const PRICE_CACHE_KEY = 'butter.prices.v1';
@@ -31,7 +32,7 @@ function writeCache(snap: PriceSnapshot): void {
 }
 
 async function defaultFetch(url: string): Promise<string> {
-  const res = await fetch(url, { cache: 'no-store' }); // follows Google's redirect to googleusercontent
+  const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout?.(15_000) }); // follows Google's redirect to googleusercontent
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.text();
 }
@@ -45,7 +46,8 @@ let latest: PriceSnapshot | null = null;
 export async function loadPrices(fetchText: (url: string) => Promise<string> = defaultFetch): Promise<LoadResult> {
   const id = ++started;
   const fallback = (error: 'offline' | 'bad_data'): LoadResult => {
-    const cached = readCachedPrices() ?? latest;
+    if (id < savedId && latest) return { data: latest, fromCache: false, error: null };
+    const cached = latest ?? readCachedPrices();
     return cached ? { data: cached, fromCache: true, error } : { data: null, fromCache: false, error };
   };
   let historyText: string, todayText: string;
@@ -56,18 +58,47 @@ export async function loadPrices(fetchText: (url: string) => Promise<string> = d
   }
   if (!looksLikeCsv(historyText, HISTORY_HEADER) || !looksLikeCsv(todayText, TODAY_HEADER)) return fallback('bad_data');
 
-  if (id < savedId) {
-    const newer = readCachedPrices() ?? latest;
-    if (newer) return { data: newer, fromCache: false, error: null };
-  }
+  if (id < savedId && latest) return { data: latest, fromCache: false, error: null };
   const snap: PriceSnapshot = { history: parseHistory(historyText), quotes: parseToday(todayText), fetchedAt: new Date().toISOString() };
-  // A well-formed but empty sheet (header only, or GOOGLEFINANCE briefly returning #N/A
-  // for every row) must not replace good saved prices.
-  const hasHistory = Object.keys(snap.history).length > 0;
-  const hasPrice = Object.values(snap.quotes).some(q => q.price !== null);
-  if (!hasHistory || !hasPrice) return fallback('bad_data');
+  // A truncated export may still have valid headers and plausible prices.
+  // Don't let it displace complete charts or regress a quote's session.
+  const previous = latest ?? readCachedPrices();
+  for (const { ticker } of WATCHLIST) {
+    const bars = snap.history[ticker];
+    const q = snap.quotes[ticker];
+    const oldBars = previous?.history[ticker];
+    const oldQuote = previous?.quotes[ticker];
+    if (!bars?.length || bars.some(b => b.open <= 0 || b.close <= 0) ||
+        !q?.tradeDate || q.price === null || q.price <= 0 ||
+        q.tradeDate < bars[bars.length - 1].date ||
+        (oldQuote?.tradeDate && q.tradeDate < oldQuote.tradeDate)) {
+      return fallback('bad_data');
+    }
+    if (Array.isArray(oldBars) && oldBars.length) {
+      const dates = new Set(bars.map(b => b.date));
+      if (oldBars.some(b => !dates.has(b.date))) return fallback('bad_data');
+    }
+  }
   savedId = id;
   latest = snap;
   writeCache(snap);
   return { data: snap, fromCache: false, error: null };
+}
+
+// Share a single download across screens. Only reuse a successful, recent
+// in-session load. Manual refresh bypasses the age check.
+let pending: Promise<LoadResult> | null = null;
+let reusableUntil = 0;
+
+export function requestPrices(force = false, fetchText = defaultFetch): Promise<LoadResult> {
+  if (pending) return pending;
+  if (!force && latest && Date.now() < reusableUntil) {
+    return Promise.resolve({ data: latest, fromCache: false, error: null });
+  }
+  reusableUntil = 0;
+  pending = loadPrices(fetchText).then(result => {
+    if (!result.error) reusableUntil = Date.now() + 60_000;
+    return result;
+  }).finally(() => { pending = null; });
+  return pending;
 }

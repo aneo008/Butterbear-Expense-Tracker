@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { installMemoryStorage, MemoryStorage } from '../test/memoryStorage';
 import { PRICE_CACHE_KEY, HISTORY_CSV_URL, TODAY_CSV_URL } from './priceLoader';
 
+vi.mock('../constants/stocks', () => ({ WATCHLIST: [{ ticker: 'AAPL' }] }));
+
 // The loader keeps the newest snapshot in module state (also its in-session fallback
 // when storage can't be written), so each test gets a fresh copy of the module.
 let loadPrices: typeof import('./priceLoader').loadPrices;
@@ -88,4 +90,35 @@ describe('loadPrices', () => {
     expect(r.error).toBeNull();
     expect(r.data!.quotes.AAPL.price).toBe(13);
   });
+});
+
+it('preserves the last snapshot on missing symbols, truncated history or invalid prices', async () => {
+  const fullHist = HIST + '\n2026-12-17,AAPL,9,10';
+  const first = await loadPrices(async url => url === HISTORY_CSV_URL ? fullHist : TODAY);
+  for (const [history, today] of [
+    [HIST, TODAY2], [fullHist, TODAY.replace('AAPL', 'OTHER')],
+    [fullHist, TODAY.replace('12,13', '12,0')], [fullHist, TODAY.replace('12/21', '12/17')],
+  ]) {
+    const r = await loadPrices(async url => url === HISTORY_CSV_URL ? history : today);
+    expect(r).toMatchObject({ error: 'bad_data', fromCache: true, data: first.data });
+  }
+});
+
+it('ignores a late network failure after a newer successful load', async () => {
+  let reject!: (e: Error) => void;
+  const pending = new Promise<string>((_, fail) => { reject = fail; });
+  const first = loadPrices(() => pending);
+  const second = await loadPrices(okFetch());
+  reject(new Error('old request'));
+  expect(await first).toEqual(second);
+});
+
+it('shares mount requests, reuses a recent success and honours manual refresh', async () => {
+  const { requestPrices } = await import('./priceLoader');
+  const fetcher = vi.fn(okFetch());
+  await Promise.all([requestPrices(false, fetcher), requestPrices(false, fetcher)]);
+  await requestPrices(false, fetcher);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  await requestPrices(true, fetcher);
+  expect(fetcher).toHaveBeenCalledTimes(4);
 });

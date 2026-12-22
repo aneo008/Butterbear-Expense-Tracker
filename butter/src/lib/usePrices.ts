@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PriceSnapshot } from './priceData';
-import { LoadResult, loadPrices, readCachedPrices } from './priceLoader';
+import { LoadResult, requestPrices, readCachedPrices } from './priceLoader';
 
 // v1.9.3: prices for the Invest screens. Shows the saved copy at once, then fetches
 // the sheet once per mount; refresh() fetches again.
@@ -17,9 +17,9 @@ export function usePrices(): {
   const [fromCache, setFromCache] = useState(data !== null);
   const alive = useRef(true);
 
-  const refresh = useCallback(() => {
+  const load = useCallback((force: boolean) => {
     setLoading(true);
-    loadPrices().then(r => {
+    requestPrices(force).then(r => {
       if (!alive.current) return;
       if (r.data) setData(r.data);
       setError(r.error);
@@ -30,9 +30,11 @@ export function usePrices(): {
 
   useEffect(() => {
     alive.current = true;
-    refresh();
+    load(false);
     return () => { alive.current = false; };
-  }, [refresh]);
+  }, [load]);
+
+  const refresh = useCallback(() => load(true), [load]);
 
   return { data, loading, error, fromCache, refresh };
 }
