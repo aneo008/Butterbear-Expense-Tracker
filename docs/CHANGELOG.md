@@ -16,7 +16,7 @@ Everything that has shipped, **newest first**. What is planned next lives in
 Learn investing with pretend money earned by logging. Shipped in stages so each one is useful
 alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
 
-### `v1.9.3` — Real prices, pretend money *(candidate 2026-12-22)*
+### `v1.9.3` — Real prices, pretend money *(unreleased)*
 - ✨ **Watchlist on Invest.** The 14 default tickers (5 ETFs; Tech, Chips, Healthcare,
   Defence) with latest price and day change, grouped with the latest New York
   quote time, with a refresh button. Up moves mint, down moves warm peach.
@@ -28,7 +28,7 @@ alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
   Apps Script row per ticker) and a Today tab of `GOOGLEFINANCE` quotes, both published as CSV.
   The app reads them (`src/lib/priceLoader.ts`) and keeps the last good copy on the device in
   `butter.prices.v1`, outside the database and backups, so it still shows prices offline.
-  Research: `docs/superpowers/research/2026-12-21-v1.9.2-data-and-fees.md`.
+  Research: `docs/superpowers/research/2026-12-21-v1.9.3-data-and-fees.md`.
 - ✨ **Stage-2 tour cards** (shown once to existing users) and four lessons: What is a stock?,
   What is an ETF?, Reading a stock page, Dividends, quoting MoneySense.
 - ETF fees come from Vanguard and iShares. Stock pages show each quote's own timestamp

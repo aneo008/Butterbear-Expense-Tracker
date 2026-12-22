@@ -10,7 +10,7 @@ unverified.
 
 ## Evidence and candidates
 
-On 2026-12-21 the local proxy rejected CONNECT with 403 before reaching the providers, including on retry. Checks included Nasdaq historical requests for ANT and SPCX, Yahoo chart for ANT, the linked Alpha Vantage and FMP pages and GitHub docs. This says nothing about endpoint availability on Actions. No new runner job or authenticated tests were performed. The [previous runner study](2026-12-21-v1.9.2-data-and-fees.md) is the evidence for historical results and terms quoted there. Other links below are official verification targets. Treat current plan details, quotas and entitlements as **unverified**.
+On 2026-12-21 the local proxy rejected CONNECT with 403 before reaching the providers, including on retry. Checks included Nasdaq historical requests for ANT and SPCX, Yahoo chart for ANT, the linked Alpha Vantage and FMP pages and GitHub docs. This says nothing about endpoint availability on Actions. No new runner job or authenticated tests were performed. The [previous runner study](2026-12-21-v1.9.3-data-and-fees.md) is the evidence for historical results and terms quoted there. Other links below are official verification targets. Treat current plan details, quotas and entitlements as **unverified**.
 
 | Candidate | Data and practical limits | Public use |
 |---|---|---|

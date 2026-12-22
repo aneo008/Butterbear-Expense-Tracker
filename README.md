@@ -12,7 +12,9 @@ phone's home screen.
 
 ## Status
 
-**`v1.9.3`** (release candidate 2026-12-22). Butter is **web-first**: the web build is the product, and
+This branch previews Invest Prices v1.9.3 (build 35).
+
+**`v1.9.2`** (released 2026-12-22). Butter is **web-first**: the web build is the product, and
 the native iOS/Android build is parked and has never been run on a device. See
 [`docs/ROADMAP.md`](docs/ROADMAP.md) for what's next and
 [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for everything shipped.

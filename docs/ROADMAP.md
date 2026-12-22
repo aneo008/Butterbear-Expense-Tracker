@@ -3,7 +3,9 @@
 What is next, in what order, and why. Everything that has already shipped lives in
 [`CHANGELOG.md`](CHANGELOG.md); the original product brief is [`SPEC.md`](SPEC.md).
 
-**Current:** `v1.9.3` (build 35), candidate dated 2026-12-22. Phases 1–3 and 5–7 are complete; Phase 8's
+**In development:** `v1.9.3` Invest Prices (build 35).
+
+**Current:** `v1.9.2` (build 34), released 2026-12-22. Phases 1–3 and 5–7 are complete; Phase 8's
 **Now** list shipped in `v1.8.0`; Phase 9 (Invest) began with `v1.9.0`.
 Phase 4 is complete except the story panels (Pass F).
 
@@ -50,7 +52,7 @@ What changes as a result:
 - ✅ **Phase 7** — Due-date visibility, onboarding & interactive rewards (`v1.7.0`–`v1.7.3`)
 - ◑ **Phase 8** — Trust & durability, web-first: **Now** shipped (`v1.8.0`); **Next** (items 7–9) open
 - ◑ **Phase 9** — Invest (pretend-money investing): `v1.9.0` Wallet, `v1.9.1` Patch notes and
-  `v1.9.2` Wardrobe shipped. `v1.9.3` Prices is in review. `v1.9.4` Brokers & trading and `v1.9.5` Learn & FX to come. Design:
+  `v1.9.2` Wardrobe shipped. `v1.9.3` Prices, `v1.9.4` Brokers & trading and `v1.9.5` Learn & FX to come. Design:
   `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`
 - ⏸ **Parked** — native build, phone notifications, content & economy backlog
 
