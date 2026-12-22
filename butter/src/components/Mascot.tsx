@@ -93,6 +93,10 @@ const Mascot = forwardRef<MascotHandle, Props>(({ mood, size = 200, equipped, fa
         <View style={layer}>
           <SvgXml key={bodyKey} xml={layers.body} width="100%" height="100%" />
         </View>
+        {/* bottom (skirt): over torso, under the top so its hem covers the waistband */}
+        <View style={layer}>
+          <SvgXml key={`bo-${facing}-${equip.bottom ?? ''}`} xml={layers.bottomItem} width="100%" height="100%" />
+        </View>
         {/* body garment: over torso, UNDER the arms (paws poke out) */}
         <View style={layer}>
           <SvgXml key={bodyItemKey} xml={layers.bodyItem} width="100%" height="100%" />
@@ -101,8 +105,15 @@ const Mascot = forwardRef<MascotHandle, Props>(({ mood, size = 200, equipped, fa
         <View style={layer}>
           <SvgXml key={`la-${armKey}`} xml={layers.leftArm} width="100%" height="100%" />
         </View>
+        {/* sleeves sit directly over their arm and swap frames with it */}
+        <View style={layer}>
+          <SvgXml key={`ls-${armKey}-${equip.body ?? ''}`} xml={layers.leftSleeve} width="100%" height="100%" />
+        </View>
         <View style={layer}>
           <SvgXml key={`ra-${armKey}`} xml={layers.rightArm} width="100%" height="100%" />
+        </View>
+        <View style={layer}>
+          <SvgXml key={`rs-${armKey}-${equip.body ?? ''}`} xml={layers.rightSleeve} width="100%" height="100%" />
         </View>
         {/* held item near the paw */}
         <View style={layer} pointerEvents="none">

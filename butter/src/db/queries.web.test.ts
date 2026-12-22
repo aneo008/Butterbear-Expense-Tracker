@@ -221,3 +221,37 @@ describe('invest wallet', () => {
     expect(getInvestState()).toEqual(emptyInvestState());
   });
 });
+
+describe('bottom slot', () => {
+  it('equipping a bottom while the dress is on takes the dress off', async () => {
+    const { equipItem, getEquippedItems } = await import('./queries.web');
+    const { ITEMS_BY_ID } = await import('../constants/storeItems');
+    (ITEMS_BY_ID as Record<string, unknown>).test_skirt = { id: 'test_skirt', name: 'Skirt', slot: 'bottom', price: 1, tier: 'basic', front: '' };
+    equipItem('dress', 'body');
+    equipItem('test_skirt', 'bottom');
+    expect(getEquippedItems()).toEqual({ bottom: 'test_skirt' });
+    delete (ITEMS_BY_ID as Record<string, unknown>).test_skirt;
+  });
+
+  it('loads a saved bottom whose item no longer exists and draws nothing for it', async () => {
+    const { getEquippedItems } = await import('./queries.web');
+    const { getLayers } = await import('../constants/mascotLayers');
+    store.map.set(KEY, JSON.stringify({ ...stored(), game_state: { ...stored().game_state, equipped_items: '{"bottom":"gone_item"}' } }));
+    initWebStore();
+    const equipped = getEquippedItems();
+    expect(equipped).toEqual({ bottom: 'gone_item' });
+    expect(getLayers('happy', 'front', 'rest', 'stand', equipped).bottomItem).toMatch(/^<svg[^>]*><\/svg>$/);
+  });
+});
+
+describe('buying', () => {
+  it('refuses a purchase you cannot afford or already own, leaving coins alone', async () => {
+    const { buyItem, devSetGameState, getGameState } = await import('./queries.web');
+    devSetGameState({ coins: 100 });
+    expect(buyItem('dress', 2200)).toBe(false);
+    expect(getGameState().coins).toBe(100);
+    expect(buyItem('bow', 50)).toBe(true);
+    expect(buyItem('bow', 50)).toBe(false);
+    expect(getGameState().coins).toBe(50);
+  });
+});
