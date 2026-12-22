@@ -1,0 +1,16 @@
+<svg viewBox="0 0 240 260" xmlns="http://www.w3.org/2000/svg">
+  <g id="front">
+  <polygon points="120,2 138,44 102,44" fill="#A8D8C8"/>
+  <polygon points="120,2 130,24 110,24" fill="#F5C45E" opacity="0.9"/>
+  <polygon points="113,32 127,32 120,44" fill="#F4A6A0"/>
+  <circle cx="120" cy="4" r="6" fill="#F5C45E"/>
+  <ellipse cx="120" cy="45" rx="20" ry="5" fill="#9CCBBA"/>
+  </g>
+  <g id="back">
+  <polygon points="120,2 138,44 102,44" fill="#A8D8C8"/>
+  <polygon points="120,2 130,24 110,24" fill="#F5C45E" opacity="0.9"/>
+  <polygon points="113,32 127,32 120,44" fill="#F4A6A0"/>
+  <circle cx="120" cy="4" r="6" fill="#F5C45E"/>
+  <ellipse cx="120" cy="45" rx="20" ry="5" fill="#9CCBBA"/>
+  </g>
+</svg>

@@ -12,11 +12,11 @@ Everything that has shipped, **newest first**. What is planned next lives in
 
 ---
 
-## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0`–`v1.9.2` shipped; brokers and learn stages to come)*
+## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0`–`v1.9.2` shipped; prices, brokers and learn stages to come)*
 Learn investing with pretend money earned by logging. Shipped in stages so each one is useful
 alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
 
-### `v1.9.2` — Real prices, pretend money *(2026-12-22)*
+### `v1.9.3` — Real prices, pretend money *(unreleased)*
 - ✨ **Watchlist on Invest.** The 14 default tickers (5 ETFs; Tech, Chips, Healthcare,
   Defence) with latest price and day change, grouped, under "Prices as of … New York · may be
   delayed up to 20 minutes", with a refresh button. Up moves mint, down moves warm peach.
@@ -28,11 +28,18 @@ alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
   Apps Script row per ticker) and a Today tab of `GOOGLEFINANCE` quotes, both published as CSV.
   The app reads them (`src/lib/priceLoader.ts`) and keeps the last good copy on the device in
   `butter.prices.v1`, outside the database and backups, so it still shows prices offline.
-  Research: `docs/superpowers/research/2026-12-21-v1.9.2-data-and-fees.md`.
+  Research: `docs/superpowers/research/2026-12-21-v1.9.3-data-and-fees.md`.
 - ✨ **Stage-2 tour cards** (shown once to existing users) and four lessons: What is a stock?,
   What is an ETF?, Reading a stock page, Dividends, quoting MoneySense.
 - ETF fees are copied from iShares' fund pages; Vanguard's page couldn't be fetched, so VOO's
   fee shows "Not available".
+
+### `v1.9.2` — Butter’s wardrobe *(2026-12-22)*
+- ✨ **Seven new items** in Shop → Wardrobe. Try the Gingham and Cloud Babydolls, Mini Skirt,
+  Hiking Bandana, Bucket Hat, Puffer Vest and Trekking Pole.
+- ✨ **Mix tops and bottoms.** Sleeves follow Butter’s arms. Putting on a skirt takes off a
+  dress or overalls, and putting on either one-piece takes off the skirt.
+- ✨ **Purchase celebrations** grow with rarity. Tap to skip, then choose Wear it or Later.
 
 ### `v1.9.1` — Patch notes, any time *(2026-12-21)*
 - ✨ **Settings → Patch notes.** A new row under Help opens every release's notes, newest first,

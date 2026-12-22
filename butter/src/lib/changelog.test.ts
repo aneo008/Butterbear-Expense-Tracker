@@ -20,7 +20,7 @@ describe('patch notes history', () => {
   it('lists every release, newest first', () => {
     const versions = allReleases().map(r => r.version);
     expect(versions[0]).toBe(RELEASES[0].version); // newest first, whatever the current release is
-    expect(versions).toContain('1.9.1');
+    expect(versions).toEqual(expect.arrayContaining(['1.9.3', '1.9.2', '1.9.1']));
     expect(versions).toContain('1.4.1');
     const sorted = [...versions].sort((a, b) => compareVersions(b, a));
     expect(versions).toEqual(sorted);

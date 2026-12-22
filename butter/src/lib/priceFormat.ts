@@ -1,4 +1,4 @@
-// v1.9.2 Invest prices — display helpers (pure).
+// v1.9.3 Invest prices — display helpers (pure).
 import { PriceSnapshot, Quote, dayChange } from './priceData';
 import { formatReleaseDate } from './changelog';
 

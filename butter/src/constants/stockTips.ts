@@ -1,4 +1,4 @@
-// v1.9.2: the "what is this?" tips on the stock page. Plain words, no advice.
+// v1.9.3: the "what is this?" tips on the stock page. Plain words, no advice.
 export type TipKey = 'price' | 'change' | 'open' | 'prevClose' | 'dayRange' | 'range52' | 'tracks' | 'expenseRatio' | 'chart';
 
 export const STOCK_TIPS: Record<TipKey, { title: string; body: string }> = {

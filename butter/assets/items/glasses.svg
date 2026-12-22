@@ -1,0 +1,10 @@
+<svg viewBox="0 0 240 260" xmlns="http://www.w3.org/2000/svg">
+  <g id="front"><g fill="none" stroke="#7A5C3A" stroke-width="3">
+  <circle cx="96" cy="96" r="14"/>
+  <circle cx="144" cy="96" r="14"/>
+  <path d="M110,94 Q120,90 130,94"/>
+  <path d="M82,93 L70,88"/>
+  <path d="M158,93 L170,88"/>
+</g>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-// v1.9.2 Invest — the default watchlist, with short plain descriptions bundled in the
+// v1.9.3 Invest — the default watchlist, with short plain descriptions bundled in the
 // app (the price sheet only gives names). ETF facts are copied from the issuers' own
 // fund pages, fetched 2026-12-21 on GitHub Actions (research/page-fetch.mjs):
 //   EWJ "Expense Ratio … 0.49%" · "Benchmark Index MSCI Japan Index (Net)"

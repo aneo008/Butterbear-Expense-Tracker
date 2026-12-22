@@ -3,6 +3,8 @@
 What is next, in what order, and why. Everything that has already shipped lives in
 [`CHANGELOG.md`](CHANGELOG.md); the original product brief is [`SPEC.md`](SPEC.md).
 
+**In development:** `v1.9.3` Invest Prices (build 35).
+
 **Current:** `v1.9.2` (build 34), released 2026-12-22. Phases 1–3 and 5–7 are complete; Phase 8's
 **Now** list shipped in `v1.8.0`; Phase 9 (Invest) began with `v1.9.0`.
 Phase 4 is complete except the story panels (Pass F).
@@ -49,8 +51,8 @@ What changes as a result:
 - ✅ **Phase 6** — Analytics & income UX (`v1.6.0`–`v1.6.5`)
 - ✅ **Phase 7** — Due-date visibility, onboarding & interactive rewards (`v1.7.0`–`v1.7.3`)
 - ◑ **Phase 8** — Trust & durability, web-first: **Now** shipped (`v1.8.0`); **Next** (items 7–9) open
-- ◑ **Phase 9** — Invest (pretend-money investing): `v1.9.0` Wallet, `v1.9.1` Patch notes and `v1.9.2` Prices shipped;
-  `v1.9.3` Brokers & trading, `v1.9.4` Learn & FX to come. Design:
+- ◑ **Phase 9** — Invest (pretend-money investing): `v1.9.0` Wallet, `v1.9.1` Patch notes and
+  `v1.9.2` Wardrobe shipped. `v1.9.3` Prices, `v1.9.4` Brokers & trading and `v1.9.5` Learn & FX to come. Design:
   `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`
 - ⏸ **Parked** — native build, phone notifications, content & economy backlog
 
@@ -212,6 +214,13 @@ ship whatever best serves the current player.
   makes the habitual ~60% of logs a 2-second action.
 - **Butter's daily request** — once you own a few items, an occasional wish that rewards
   equipping a matching item, so the wardrobe stays a daily touchpoint.
+- **Star-reveal for surprise rewards** (2026-12-21 brainstorm, inspired by Genshin's wish) —
+  wherever Butter gives something you didn't pick, a flat-SVG shooting star streaks across in
+  the rarity colour (`TIER_META`) *before* the item drops in: suspense, colour tell and a more
+  cinematic beat. Candidate homes: streak gift chests holding a random item; a coins-only
+  "Make a wish" star in the store (a loot box — earned coins only, never real money; decide
+  deliberately); Butter's daily request reward; story panel unlocks. Could later upgrade the
+  closet purchase pop-up.
 - **PWA → phone handoff via QR** — the web export becomes the native-onboarding migration funnel
   ("your bear moves house with you"). *Depends on the parked native build.*
 - **Whisper-quiet self-analytics (dev-only)** — a local `days_opened` / `days_logged` ledger

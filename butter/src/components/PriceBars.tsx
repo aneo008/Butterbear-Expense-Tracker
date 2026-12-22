@@ -5,7 +5,7 @@ import { DayBar } from '../lib/priceData';
 import { ChartRange, layoutBars } from '../lib/barLayout';
 import { colors, fonts } from '../constants/theme';
 
-// v1.9.2: one bar per trading day from open to close. Mint when the day closed at or
+// v1.9.3: one bar per trading day from open to close. Mint when the day closed at or
 // above its open, warm peach when below. Butter never uses red.
 
 type Props = { bars: DayBar[]; range: ChartRange; height?: number };

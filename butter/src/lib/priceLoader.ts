@@ -1,4 +1,4 @@
-// v1.9.2 Invest prices — fetch the owner's published Google Sheet CSVs and keep the
+// v1.9.3 Invest prices — fetch the owner's published Google Sheet CSVs and keep the
 // last good copy on this device. The cache is its own storage entry: not part of
 // the Butter database (butter.db.v1), backups or the dev sandbox. Storage errors are
 // swallowed (prices are a convenience; the app must never fail because of them).

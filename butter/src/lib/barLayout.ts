@@ -1,4 +1,4 @@
-// v1.9.2 Invest prices — geometry for the open-to-close bar chart (pure).
+// v1.9.3 Invest prices — geometry for the open-to-close bar chart (pure).
 import { DayBar } from './priceData';
 
 export type ChartRange = '1M' | '6M' | '1Y';

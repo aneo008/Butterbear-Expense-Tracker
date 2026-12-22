@@ -138,7 +138,7 @@ export const LESSON_DECKS: LessonDeck[] = [
     ],
     sources: [MONEYSENSE_WHAT_IS_INVESTING, INVESTOR_GOV_RISK_TOLERANCE, INVESTOR_GOV_INTRO],
   },
-  // v1.9.2 decks. Facts quote MoneySense "What is investing?" (fetched 2026-12-21):
+  // v1.9.3 decks. Facts quote MoneySense "What is investing?" (fetched 2026-12-21):
   //  "Shares Securities issued by companies to raise capital from investors."
   //  "When you buy shares, you become a part-owner (shareholder) of that company."
   //  "Your ownership proportion equals the number of shares you hold relative to the total shares in issue."

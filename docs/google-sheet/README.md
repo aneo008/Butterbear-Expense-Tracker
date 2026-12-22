@@ -1,4 +1,4 @@
-# Butter prices — the Google Sheet behind Invest prices (v1.9.2)
+# Butter prices — the Google Sheet behind Invest prices (v1.9.3)
 
 The owner's own Google Sheet. Butter reads it through "Publish to web" CSV links.
 

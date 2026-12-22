@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PriceSnapshot } from './priceData';
 import { LoadResult, loadPrices, readCachedPrices } from './priceLoader';
 
-// v1.9.2: prices for the Invest screens. Shows the saved copy at once, then fetches
+// v1.9.3: prices for the Invest screens. Shows the saved copy at once, then fetches
 // the sheet once per mount; refresh() fetches again.
 export function usePrices(): {
   data: PriceSnapshot | null;
