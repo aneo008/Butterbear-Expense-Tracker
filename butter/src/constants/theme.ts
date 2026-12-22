@@ -19,7 +19,7 @@ export const colors = {
   strawberryLight: '#FCE3E8',
   osaka: '#F9D96B',
   osakaLight: '#FDF0C2',
-  // v1.9.2 price moves as text (readable on white, 4.5:1+). Down is warm brown-orange, never red.
+  // v1.9.3 price moves as text (readable on white, 4.5:1+). Down is warm brown-orange, never red.
   upText: '#2E7D61',
   downText: '#A3561C',
 };

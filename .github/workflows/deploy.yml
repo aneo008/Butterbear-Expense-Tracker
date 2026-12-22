@@ -49,6 +49,9 @@ jobs:
       - name: Embed roadmap (in-app dev reader)
         run: node scripts/gen-roadmap.mjs
 
+      - name: Item art is up to date
+        run: node scripts/gen-items.mjs --check
+
       - name: Export web build
         run: npx expo export -p web
 

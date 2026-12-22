@@ -11,7 +11,7 @@ import { STOCK_TIPS, TipKey } from '../../src/constants/stockTips';
 import PriceBars from '../../src/components/PriceBars';
 import { colors, radius, fonts, cardShadow } from '../../src/constants/theme';
 
-// v1.9.2: a beginner's stock page. Numbers first a beginner should learn to read,
+// v1.9.3: a beginner's stock page. Numbers first a beginner should learn to read,
 // each with a tap-for-tip ⓘ. Prices from the owner's published sheet (usePrices).
 
 const RANGES: ChartRange[] = ['1M', '6M', '1Y'];

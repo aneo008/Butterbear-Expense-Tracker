@@ -1,6 +1,6 @@
 # Butter Invest — queued practice orders
 
-**Decision, 22 December 2026.** Keep Google Sheets for v1.9.2. Queue buys and sells in the
+**Decision, 22 December 2026.** Keep Google Sheets for v1.9.3. Queue buys and sells in the
 Brokers & Trading stage. The rules below are proposed for review before implementation.
 No order processing is part of the Prices release.
 

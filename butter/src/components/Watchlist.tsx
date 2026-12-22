@@ -7,7 +7,7 @@ import { LoadResult } from '../lib/priceLoader';
 import { STOCK_GROUPS, WATCHLIST } from '../constants/stocks';
 import { colors, radius, fonts, cardShadow } from '../constants/theme';
 
-// v1.9.2: the default watchlist on the Invest screen. Up moves mint, down moves warm
+// v1.9.3: the default watchlist on the Invest screen. Up moves mint, down moves warm
 // peach; no red.
 
 type Props = {

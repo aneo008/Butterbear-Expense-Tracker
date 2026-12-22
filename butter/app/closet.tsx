@@ -14,7 +14,10 @@ import {
 import { SvgXml } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { useExpenseStore } from '../src/store/useExpenseStore';
-import { STORE_ITEMS, Slot, EquippedMap, StoreItem, TIER_META, itemThumbSvg } from '../src/constants/storeItems';
+import { STORE_ITEMS, ITEMS_BY_ID, Slot, EquippedMap, StoreItem, TIER_META, itemThumbSvg } from '../src/constants/storeItems';
+import { applyEquip } from '../src/lib/equip';
+import { wearBoughtItem } from '../src/lib/reveal';
+import PurchaseRevealSheet from '../src/components/PurchaseRevealSheet';
 import Mascot, { MascotHandle } from '../src/components/Mascot';
 import MarqueeText from '../src/components/MarqueeText';
 import ConfirmItemSheet from '../src/components/ConfirmItemSheet';
@@ -34,11 +37,12 @@ const SLOT_FILTERS: Array<{ label: string; value: SlotFilter }> = [
   { label: 'Face', value: 'face' },
   { label: 'Neck', value: 'neck' },
   { label: 'Body', value: 'body' },
+  { label: 'Bottoms', value: 'bottom' },
   { label: 'Held', value: 'held' },
 ];
 
 const SLOT_LABELS: Record<Slot, string> = {
-  head: 'Head', face: 'Face', neck: 'Neck', body: 'Body', held: 'Held',
+  head: 'Head', face: 'Face', neck: 'Neck', body: 'Body', bottom: 'Bottoms', held: 'Held',
 };
 
 // Podium shadow — two stacked ellipses
@@ -72,6 +76,8 @@ export default function ClosetScreen() {
 
   // Pending buy/sell awaiting confirmation (null = no dialog).
   const [confirm, setConfirm] = useState<{ item: StoreItem; action: 'buy' | 'sell' } | null>(null);
+  // Item just bought → "It's yours!" pop-up (null = hidden).
+  const [bought, setBought] = useState<StoreItem | null>(null);
 
   // ── Derived ──────────────────────────────────────────────────────────────────
   // Play: mood matches Home (tied to expense logging).
@@ -152,7 +158,7 @@ export default function ClosetScreen() {
 
   // ── Fitting mutations (local — no DB write) ──────────────────────────────────
   function fitItem(itemId: string, slot: Slot) {
-    setFittingEquipped(prev => ({ ...prev, [slot]: itemId }));
+    setFittingEquipped(prev => applyEquip(prev, ITEMS_BY_ID[itemId] ?? { id: itemId, slot }));
   }
   function removeFit(slot: Slot) {
     setFittingEquipped(prev => { const n = { ...prev }; delete n[slot]; return n; });
@@ -168,12 +174,23 @@ export default function ClosetScreen() {
     if (!confirm) return;
     const { item, action } = confirm;
     if (action === 'buy') {
-      buyItem(item.id, item.price);
+      // Celebrate only a purchase that actually went through (enough coins, not owned).
+      if (buyItem(item.id, item.price)) setBought(item);
     } else {
       sellItem(item.id, item.price);
       if (fittingEquipped[item.slot] === item.id) removeFit(item.slot);
     }
     setConfirm(null);
+  }
+
+  // "Wear it" from the purchase pop-up: save just the bought item onto Butter
+  // (items only being tried on stay unsaved) and show it in the fitting preview.
+  function wearBought() {
+    if (!bought) return;
+    const r = wearBoughtItem(equippedItems, fittingEquipped, bought);
+    equipLook(r.save);
+    setFittingEquipped(r.fitting);
+    setBought(null);
   }
 
   // ── Filtered panel list ──────────────────────────────────────────────────────
@@ -485,6 +502,11 @@ export default function ClosetScreen() {
         onConfirm={runConfirm}
         onCancel={() => setConfirm(null)}
       />
+
+      {/* "It's yours!" after a successful purchase */}
+      {bought && (
+        <PurchaseRevealSheet item={bought} onWear={wearBought} onClose={() => setBought(null)} />
+      )}
 
     </SafeAreaView>
   );

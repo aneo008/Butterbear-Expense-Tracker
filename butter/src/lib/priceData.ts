@@ -1,4 +1,4 @@
-// v1.9.2 Invest prices — pure parsing of the owner's published Google Sheet CSVs
+// v1.9.3 Invest prices — pure parsing of the owner's published Google Sheet CSVs
 // (History: one row per ticker per day; Today: GOOGLEFINANCE quotes) and the
 // daily bar series the chart draws. No fetching or storage here (priceLoader.ts).
 

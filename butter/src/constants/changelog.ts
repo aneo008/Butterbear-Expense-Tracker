@@ -17,14 +17,25 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
-    version: '1.9.2',
+    version: '1.9.3',
     pass: 'Phase 9',
     title: 'Real prices, pretend money',
     date: '2026-12-22',
     items: [
-      { tag: 'new', text: 'Invest now has a watchlist: 14 real US stocks and funds, from Apple to Anthropic, with their latest prices (may be up to 20 minutes behind).' },
-      { tag: 'new', text: 'Tap any stock for its page: price, how it moved today, up to a year of daily bars, and the key numbers, each with a tap-for-tip ⓘ.' },
+      { tag: 'new', text: 'Invest now has a watchlist: 14 real US stocks and funds, from Apple to Anthropic, with their latest prices (quotes may be delayed).' },
+      { tag: 'new', text: 'Tap any stock for its page: price, the change from its previous close, up to a year of daily bars, and the key numbers, each with a tap-for-tip ⓘ.' },
       { tag: 'new', text: 'Four new lessons on the Learn shelf: what a stock is, what an ETF is, reading a stock page, and dividends.' },
+    ],
+  },
+  {
+    version: '1.9.2',
+    pass: 'Phase 9',
+    title: "Butter’s wardrobe",
+    date: '2026-12-22',
+    items: [
+      { tag: 'new', text: 'Find seven new items in Shop → Wardrobe, including two babydoll tops, a mini skirt and a hiking outfit.' },
+      { tag: 'new', text: 'Mix a top with a skirt and watch the sleeves move when Butter waves.' },
+      { tag: 'new', text: 'Celebrate each purchase, then choose Wear it or Later.' },
     ],
   },
   {
