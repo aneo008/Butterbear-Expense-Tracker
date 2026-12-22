@@ -77,3 +77,14 @@ describe('buildItemArt', () => {
     ])).toThrow(/a\.svg[\s\S]*b\.svg/);
   });
 });
+
+it('rejects a gradient that would disappear when the front layer is extracted', () => {
+  const text = wrap('<defs><linearGradient id="fade"/></defs><g id="front"><rect fill="url(#fade)"/></g>');
+  expect(() => buildItemArt([{ id: 'hat', text, held: false }])).toThrow(/hat.svg.*front.*#fade/);
+});
+
+it('retains local definitions inside the exported layer', () => {
+  const front = '<defs><path id="petal" d="M0 0L1 1"/></defs><use href="#petal"/>';
+  const text = wrap('<g id="front">' + front + '</g>');
+  expect(buildItemArt([{ id: 'hat', text, held: false }]).hat.front).toBe(front);
+});

@@ -12,9 +12,16 @@ Everything that has shipped, **newest first**. What is planned next lives in
 
 ---
 
-## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0`–`v1.9.1` shipped; prices, brokers and learn stages to come)*
+## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0`–`v1.9.2` shipped; prices, brokers and learn stages to come)*
 Learn investing with pretend money earned by logging. Shipped in stages so each one is useful
 alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
+
+### `v1.9.2` — Butter’s wardrobe *(2026-12-22)*
+- ✨ **Seven new items** in Shop → Wardrobe. Try the Gingham and Cloud Babydolls, Mini Skirt,
+  Hiking Bandana, Bucket Hat, Puffer Vest and Trekking Pole.
+- ✨ **Mix tops and bottoms.** Sleeves follow Butter’s arms. Putting on a skirt takes off a
+  dress or overalls, and putting on either one-piece takes off the skirt.
+- ✨ **Purchase celebrations** grow with rarity. Tap to skip, then choose Wear it or Later.
 
 ### `v1.9.1` — Patch notes, any time *(2026-12-21)*
 - ✨ **Settings → Patch notes.** A new row under Help opens every release's notes, newest first,

@@ -255,3 +255,29 @@ describe('buying', () => {
     expect(getGameState().coins).toBe(50);
   });
 });
+
+it('keeps the Invest wallet and a mixed outfit through purchase, sale and backup restore', async () => {
+  const { buyItem, devSetGameState, equipItem, getEquippedItems, getOwnedItems,
+    getGameState, sellItem, replaceAllData } = await import('./queries.web');
+  const { serializeBackup, parseBackup } = await import('../lib/backup');
+  devSetGameState({ coins: 600 });
+  expect(investCoinsIn(10).ok).toBe(true);
+  expect(buyItem('babydoll_cloud', 600)).toBe(false);
+  expect(buyItem('babydoll_gingham', 290)).toBe(true);
+  expect(buyItem('mini_skirt', 200)).toBe(true);
+  expect(buyItem('mini_skirt', 200)).toBe(false);
+  equipItem('babydoll_gingham', 'body');
+  equipItem('mini_skirt', 'bottom');
+  expect(getInvestState().sbd_cents).toBe(100_000);
+  expect(investCoinsIn(10).ok).toBe(true);
+  const backup = serializeBackup(getSnapshot());
+  expect(sellItem('mini_skirt', 200)).toBe(100);
+  expect(getEquippedItems()).toEqual({ body: 'babydoll_gingham' });
+  expect(getGameState().coins).toBe(190);
+  replaceAllData(parseBackup(backup));
+  initWebStore();
+  expect(getEquippedItems()).toEqual({ body: 'babydoll_gingham', bottom: 'mini_skirt' });
+  expect(getOwnedItems()).toEqual(['babydoll_gingham', 'mini_skirt']);
+  expect(getGameState().coins).toBe(90);
+  expect(getInvestState().sbd_cents).toBe(200_000);
+});

@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Item art is up to date
+        run: node scripts/gen-items.mjs --check
+
       - name: Type-check
         run: npm run typecheck
 

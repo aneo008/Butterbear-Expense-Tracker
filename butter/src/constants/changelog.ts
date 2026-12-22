@@ -17,6 +17,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.9.2',
+    pass: 'Phase 9',
+    title: "Butter’s wardrobe",
+    date: '2026-12-22',
+    items: [
+      { tag: 'new', text: 'Find seven new items in Shop → Wardrobe, including two babydoll tops, a mini skirt and a hiking outfit.' },
+      { tag: 'new', text: 'Mix a top with a skirt and watch the sleeves move when Butter waves.' },
+      { tag: 'new', text: 'Celebrate each purchase, then choose Wear it or Later.' },
+    ],
+  },
+  {
     version: '1.9.1',
     pass: 'Phase 9',
     title: 'Patch notes, any time',

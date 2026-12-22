@@ -80,6 +80,15 @@ export function buildItemArt(files) {
     const e = validateItemSvg(f.text, `${f.id}.svg`, { held: f.held });
     if (e.length) { errors.push(...e); continue; }
     const g = parseItemSvg(f.text, `${f.id}.svg`).groups;
+    // Each layer renders as its own SVG. References cannot reach sibling
+    // layers or definitions outside the extracted group.
+    for (const [layer, fragment] of Object.entries(g)) {
+      const ids = new Set(Array.from(fragment.matchAll(/\sid\s*=\s*["']([^"']+)["']/g), match => match[1]));
+      const references = fragment.matchAll(/(?:\bhref\s*=\s*["']?|url\(\s*["']?)#([^"'\s)>]+)/gi);
+      for (const [, id] of references) {
+        if (!ids.has(id)) errors.push(`${f.id}.svg: ${layer} needs a definition for #${id} inside the layer`);
+      }
+    }
     const entry = { front: g.front };
     if (g.back !== undefined) entry.back = g.back;
     if (g['sleeve-right-rest'] !== undefined) {

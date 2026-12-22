@@ -12,7 +12,7 @@ phone's home screen.
 
 ## Status
 
-**`v1.9.1`** (released 2026-12-21). Butter is **web-first**: the web build is the product, and
+**`v1.9.2`** (released 2026-12-22). Butter is **web-first**: the web build is the product, and
 the native iOS/Android build is parked and has never been run on a device. See
 [`docs/ROADMAP.md`](docs/ROADMAP.md) for what's next and
 [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for everything shipped.
@@ -28,7 +28,7 @@ What it does today:
 - **Money** — per-month income (salary history, bonuses, single-month overrides), recurring
   payments in groups with due dates, one-off and percentage set-asides, a due-date calendar and
   a launch reminder for payments due within 3 days.
-- **Gamification** — coins and a streak multiplier, claimable milestone gifts, a 14-item shop
+- **Gamification** — coins and a streak multiplier, claimable milestone gifts, a 21-item shop
   and a changing room to dress Butter up.
 - **Invest** — learn investing with pretend money: turn coins into SBD (a bunny currency that
   stands in for the Singapore dollar) and back, with a replayable tour and lessons. Prices,

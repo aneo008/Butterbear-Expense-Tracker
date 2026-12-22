@@ -18,7 +18,7 @@ describe('version comparison', () => {
 describe('patch notes history', () => {
   it('lists every release, newest first', () => {
     const versions = allReleases().map(r => r.version);
-    expect(versions[0]).toBe('1.9.1');
+    expect(versions[0]).toBe('1.9.2');
     expect(versions).toContain('1.4.1');
     const sorted = [...versions].sort((a, b) => compareVersions(b, a));
     expect(versions).toEqual(sorted);
