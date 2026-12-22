@@ -73,3 +73,12 @@ describe('copy guard', () => {
     }
   });
 });
+
+it('backs each stage 2 deck with additional sources and explains residual risk', () => {
+  for (const deck of LESSON_DECKS.filter(d => d.stage === 2)) {
+    expect(new Set(deck.sources).size, deck.id).toBeGreaterThan(1);
+  }
+  const text = (id: string) => LESSON_DECKS.find(d => d.id === id)!.cards.map(c => c.body).join(' ');
+  expect(text('what-is-a-stock')).toMatch(/shares outstanding/);
+  expect(text('what-is-an-etf')).toMatch(/still lose money/);
+});

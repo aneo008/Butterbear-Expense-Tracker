@@ -93,6 +93,12 @@ export default function StockScreen() {
             </View>
           </View>
           <PriceBars bars={bars} range={range} />
+          {info.regularPayout && (
+            <Text style={styles.small}>
+              {info.etf ? 'This fund has made regular distributions.' : 'This company has paid regular dividends.'}
+              {' '}Payments can change or stop. Butter shows price changes only.
+            </Text>
+          )}
         </View>
 
         <View style={[styles.card, styles.grid]}>

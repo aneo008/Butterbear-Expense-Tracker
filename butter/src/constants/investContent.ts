@@ -164,11 +164,19 @@ export const LESSON_DECKS: LessonDeck[] = [
     title: 'What is a stock?',
     cards: [
       { emoji: '🏢', title: 'Shares', body: 'Companies issue shares to raise money from investors. A stock is a share in a company.' },
-      { emoji: '🤝', title: 'You own a slice', body: 'Buy shares and you become a part-owner (a shareholder). Your slice is the shares you hold out of all the shares the company has issued.' },
-      { emoji: '🎢', title: 'Prices move', body: 'Share prices go up and down. More volatile shares swing more, and more often, in both directions.' },
-      { emoji: '🧮', title: 'Gain or loss', body: 'When you sell, your gain or loss is the difference between what you paid and what you sold for.' },
+      { emoji: '🤝', title: 'You own a slice', body: 'Buy shares and you become a part-owner, called a shareholder. For one share class, your ownership is your shares divided by all shares outstanding.' },
+      { emoji: '🎢', title: 'Prices move', body: 'Share prices go up and down. More volatile shares tend to have bigger price swings in either direction.' },
+      { emoji: '🧮', title: 'Gain or loss', body: 'When you sell, subtract what you paid from what you receive. A positive result is a gain. A negative result is a loss. This example ignores fees and taxes.' },
     ],
-    sources: [MONEYSENSE_WHAT_IS_INVESTING],
+    sources: [
+      // Research readback C1–C4 (2026-12-22)
+      MONEYSENSE_WHAT_IS_INVESTING,
+      'https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks',
+      'https://www.sec.gov/Archives/edgar/data/1326428/000132642812000006/R5.htm',
+      'https://www2.asx.com.au/content/dam/asx/investors/investment-tools-and-resources/online-courses/shares/shares-course-3.pdf',
+      'https://www.irs.gov/taxtopics/tc409',
+      'https://dfpi.ca.gov/wp-content/uploads/2025/09/GuidetoUnderstandingInvesting-DFPI_2025.pdf',
+    ],
   },
   {
     id: 'what-is-an-etf',
@@ -177,11 +185,18 @@ export const LESSON_DECKS: LessonDeck[] = [
     title: 'What is an ETF?',
     cards: [
       { emoji: '🏦', title: 'A fund you can trade', body: 'An ETF (exchange-traded fund) pools money from many investors and is bought and sold on a stock exchange, just like a share.' },
-      { emoji: '🧺', title: 'A basket in one buy', body: 'Many ETFs hold a whole basket of investments, so one purchase gives you a slice of a whole market, sector or theme.' },
+      { emoji: '🧺', title: 'A basket in one buy', body: 'Many ETFs hold a basket of investments. One purchase can give you a small stake in many companies across a market, sector or theme.' },
       { emoji: '📏', title: 'Following an index', body: 'Some ETFs copy an index instead of trying to beat it. An index tracks a group of investments: the S&P 500 tracks 500 major US companies.' },
-      { emoji: '🥚', title: 'Not all eggs in one basket', body: 'Spreading money across many investments means one bad outcome can’t wipe out everything. That is called diversification.' },
+      { emoji: '🥚', title: 'Not all eggs in one basket', body: 'Spreading your money across different investments reduces the impact if one does badly. This is called diversification. You can still lose money.' },
     ],
-    sources: [MONEYSENSE_WHAT_IS_INVESTING],
+    sources: [
+      // Research readback C5–C8 (2026-12-22)
+      MONEYSENSE_WHAT_IS_INVESTING,
+      'https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-2',
+      'https://www.investor.gov/introduction-investing/getting-started/asset-allocation?view=full',
+      'https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-4',
+      'https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/diversify-your-investments',
+    ],
   },
   {
     id: 'reading-a-stock-page',
@@ -192,9 +207,14 @@ export const LESSON_DECKS: LessonDeck[] = [
       { emoji: '💵', title: 'Price and change', body: "The big number is the latest price. Under it: how far it moved since yesterday's close." },
       { emoji: '📊', title: 'The daily bars', body: 'Each bar is one trading day, from open to close. Mint: it closed higher than it opened. Peach: lower.' },
       { emoji: '↕️', title: 'Ranges', body: "Day range is today's low to high. The 52-week range shows the past year's low and high, so you can see where today sits." },
-      { emoji: '🧾', title: 'Fund facts', body: 'Funds also show what they track and their yearly fee. Lower fees leave more of your money invested.' },
+      { emoji: '🧾', title: 'Fund facts', body: 'Funds show their investment goals and yearly costs. Index funds also show what they track. Lower fees leave more of your money invested.' },
     ],
-    sources: [DESIGN_DOC],
+    sources: [
+      // Research readback C9 (2026-12-22)
+      DESIGN_DOC,
+      'https://www.investor.gov/introduction-investing/investing-basics/glossary/expense-ratio',
+      'https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/updated',
+    ],
   },
   {
     id: 'dividends',
@@ -205,9 +225,15 @@ export const LESSON_DECKS: LessonDeck[] = [
       { emoji: '🍯', title: 'What a dividend is', body: 'A dividend is a payment a company makes to its shareholders, usually out of its profits.' },
       { emoji: '🌱', title: 'Income while you hold', body: 'Dividends are income you earn while you still own the shares, without selling them.' },
       { emoji: '⚠️', title: 'They can stop', body: 'Dividends can change. A company may cut or stop them if profits fall, or keep the money to reinvest instead.' },
-      { emoji: '🧸', title: 'In Butter', body: "Butter doesn't pay pretend dividends yet. Shareholders of companies that pay them do; here you'll just see the price." },
+      { emoji: '🧸', title: 'In Butter', body: "Butter shows price changes only. It doesn’t add dividends or fund distributions to your pretend wallet." },
     ],
-    sources: [MONEYSENSE_WHAT_IS_INVESTING],
+    sources: [
+      // Research readback C10–C12 (2026-12-22)
+      MONEYSENSE_WHAT_IS_INVESTING,
+      'https://www.investor.gov/introduction-investing/investing-basics/glossary/dividend',
+      'https://www2.asx.com.au/content/dam/asx/investors/investment-tools-and-resources/online-courses/shares/shares-course-3.pdf',
+      'https://www.finra.org/investors/investing/investment-products/stocks',
+    ],
   },
 ];
 

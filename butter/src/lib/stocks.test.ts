@@ -27,3 +27,11 @@ describe('watchlist content', () => {
     for (const s of WATCHLIST) expect(/you should buy|guaranteed|recommend/i.test(s.about), s.ticker).toBe(false);
   });
 });
+
+it('records the Vanguard fee and distinguishes regular payouts from price returns', () => {
+  expect(WATCHLIST.find(s => s.ticker === 'VOO')?.etf).toMatchObject({
+    tracks: 'S&P 500 Index', expenseRatio: '0.03%',
+  });
+  expect(WATCHLIST.filter(s => s.regularPayout === false).map(s => s.ticker)).toEqual(['SPCX', 'ANT', 'PLTR']);
+  expect(WATCHLIST.filter(s => s.regularPayout)).toHaveLength(11);
+});
