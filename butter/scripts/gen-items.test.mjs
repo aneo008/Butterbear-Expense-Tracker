@@ -88,3 +88,16 @@ it('retains local definitions inside the exported layer', () => {
   const text = wrap('<g id="front">' + front + '</g>');
   expect(buildItemArt([{ id: 'hat', text, held: false }]).hat.front).toBe(front);
 });
+
+it('ignores commented-out layers', () => {
+  const text = wrap('<!-- <g id="front"><circle/></g> -->');
+  expect(validateItemSvg(text, 'hat.svg', { held: false })).toContain('hat.svg: has no <g id="front">');
+});
+
+it.each(['<svg:animate/>', '<set/>', '<rect style="fill:blue"/>', '<?xml-stylesheet?>'])(
+  'rejects unsupported active markup %s',
+  markup => {
+    const text = wrap('<g id="front">' + markup + '</g>');
+    expect(validateItemSvg(text, 'hat.svg', { held: false }).length).toBeGreaterThan(0);
+  }
+);

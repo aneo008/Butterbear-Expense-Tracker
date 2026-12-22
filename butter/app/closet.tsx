@@ -504,7 +504,9 @@ export default function ClosetScreen() {
       />
 
       {/* "It's yours!" after a successful purchase */}
-      <PurchaseRevealSheet item={bought} onWear={wearBought} onClose={() => setBought(null)} />
+      {bought && (
+        <PurchaseRevealSheet item={bought} onWear={wearBought} onClose={() => setBought(null)} />
+      )}
 
     </SafeAreaView>
   );

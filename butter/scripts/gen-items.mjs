@@ -23,8 +23,18 @@ export const SLEEVE_IDS = [
 ];
 const ART_IDS = new Set(['front', 'back', ...SLEEVE_IDS]);
 
+const STATIC_ELEMENTS = new Set([
+  'svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'polygon', 'polyline', 'line',
+  'defs', 'use', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'mask', 'title', 'desc',
+]);
+
+function withoutComments(text) {
+  return text.replace(/<!--[\s\S]*?-->/g, '');
+}
+
 /** Inner markup of every known <g id="…">, nesting-aware. */
 export function parseItemSvg(svgText, _fileName) {
+  svgText = withoutComments(svgText);
   const vb = svgText.match(/<svg\b[^>]*\bviewBox\s*=\s*"([^"]*)"/i);
   const groups = {};
   const tagRe = /<\s*(\/?)\s*g\b([^>]*?)(\/?)>/gi;
@@ -49,11 +59,13 @@ export function parseItemSvg(svgText, _fileName) {
 export function validateItemSvg(svgText, fileName, { held }) {
   const errors = [];
   const say = msg => errors.push(`${fileName}: ${msg}`);
+  svgText = withoutComments(svgText);
+  for (const [, tag] of svgText.matchAll(/<([^\s/>]+)/g)) {
+    if (!STATIC_ELEMENTS.has(tag)) say('unsupported SVG element <' + tag + '>');
+  }
   const forbidden = [
-    [/<\s*script\b/i, 'contains <script>'],
-    [/<\s*(?:fe)?image\b/i, 'contains <image>/<feImage> (embedded pictures are not allowed)'],
-    [/<\s*foreignObject\b/i, 'contains <foreignObject>'],
-    [/<\s*style\b/i, 'contains a <style> block — use fill/stroke attributes'],
+    [/\sstyle\s*=/i, 'use individual fill/stroke attributes instead of style'],
+    [/[\x26\\]|\/\*/, 'use literal SVG values without entities or CSS escapes/comments'],
     [/\son[a-z]+\s*=/i, 'contains an event attribute (on…=)'],
     // Any quoting (double, single or none): the value must start with #.
     [/\b(?:xlink:)?href\s*=\s*(?:"(?!#)|'(?!#)|[^"'\s#])/i, 'links to something outside the file (href must start with #)'],
