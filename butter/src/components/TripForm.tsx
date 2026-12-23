@@ -41,13 +41,13 @@ export default function TripForm({ editing, focusRate = false, onDone }: Props) 
   const [rateText, setRateText] = useState(savedRateText);
   const [rateTouched, setRateTouched] = useState(false); // typed in, or cleared with the currency
   const [direction, setDirection] = useState<Direction>('perSgd');
-  // null = follow the start date (on when the trip has begun) until the user picks.
+  // null = follow the dates (on while the trip is under way) until the user picks.
   const [turnOnChoice, setTurnOnChoice] = useState<boolean | null>(null);
 
   const foreignCount = editing ? foreignEntryCount(editing.id) : 0;
   const currencyLocked = foreignCount > 0;
   const isForeign = currency !== HOME_CURRENCY;
-  const turnOn = turnOnChoice ?? start <= today;
+  const turnOn = turnOnChoice ?? (start <= today && (end === null || end >= today));
 
   // An untouched rate keeps its full precision rather than the rounded text.
   const rateUntouched = editing !== null && !rateTouched;

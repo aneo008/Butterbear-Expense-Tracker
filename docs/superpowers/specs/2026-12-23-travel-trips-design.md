@@ -60,6 +60,7 @@ Items marked † are design calls the user has not explicitly confirmed.
 
 - Fields: name, start date (required, defaults to today †), end date (optional), currency
   (defaults to SGD), and rate (can be added later; needed before any foreign amount is saved).
+- "Turn on now" starts on when the trip has begun and is not already over; otherwise off.
 - The start date is required because it decides the trip's year.
 - The rate is entered as `1 SGD = ___ JPY`, with a control to type it the other way round †.
 - States: **planned** (not on), **on**, **finished**. Only one trip is on at a time †. Turning
