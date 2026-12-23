@@ -59,7 +59,7 @@ Items marked † are design calls the user has not explicitly confirmed.
 ### A trip
 
 - Fields: name, start date (required, defaults to today †), end date (optional), currency
-  (defaults to SGD), and rate (required when the currency is not SGD).
+  (defaults to SGD), and rate (can be added later; needed before any foreign amount is saved).
 - The start date is required because it decides the trip's year.
 - The rate is entered as `1 SGD = ___ JPY`, with a control to type it the other way round †.
 - States: **planned** (not on), **on**, **finished**. Only one trip is on at a time †. Turning
@@ -76,7 +76,9 @@ Items marked † are design calls the user has not explicitly confirmed.
   booked early. With several unfinished trips, a `▾` on the chip opens the list.
 - Finished trips never appear when adding. When editing, the list also includes finished trips,
   so late corrections and old expenses can be moved in.
-- With a foreign-currency trip selected, the amount is in that currency with the SGD value beneath
+- New entries start in SGD before the trip's start date, or while it has no rate, and in the trip's
+  currency after that.
+- With a foreign currency showing, the amount is in that currency with the SGD value beneath
   (`JPY 1,200` / `≈ SGD 10.43`). Tapping the currency label switches that entry to SGD, for
   things paid in SGD.
 - Switching currency changes the label, never the digits typed.
@@ -113,8 +115,9 @@ Shown on opening the app, in the existing launch pop-up queue, at most once a da
 - This applies to the budget card, category donut and list, top category, and comparison with last
   year. "Biggest expense" shows everyday spending only.
 - "Spending by month" bars, biggest and lightest month, and overspent months leave trips out, as
-  in Month view. A line under the bars reads `Trips: SGD 3,480.00, included in the year total`,
-  so the two figures reconcile.
+  in Month view. A card
+  below Highlights, `✈️ Trips in 2026`, gives the year's trip total and lists each trip that
+  started that year, newest first. Tapping one opens it. It is hidden if there are none.
 - Example: a trip from 28 Dec 2026 to 5 Jan 2027 counts fully in 2026, including January's spending.
 - Consequence: flights bought in December 2026 for a trip starting in January 2027 count in 2027.
   Until then they appear in the Trip view and in December's "not counted here" line, not in 2026.
@@ -125,8 +128,8 @@ Shown on opening the app, in the existing launch pop-up queue, at most once a da
   most recent. With no trips, a short explanation and "New trip".
 - Header: name, dates, state, and Turn on / Finish / Reopen / Edit.
 - Total in SGD, plus the foreign-currency total of entries typed in that currency.
-- Average per day †: only spending dated within the trip, divided by its days so far. Early
-  flights and hotels are labelled "Before the trip" and kept out of the average.
+- Average per day (user decision): everything in the trip, including flights paid months ahead and
+  late charges, divided by the full trip length. With no end date, the days so far.
 - Donut and category list. Tapping a category lists that trip's entries, which can be edited.
 
 ### Changing the rate
@@ -190,4 +193,6 @@ Component boundaries, exact styling within the existing theme, the currency list
 - **User decisions, later on 2026-12-23:** ask before switching from one trip to another; when a trip
   starts while another is on, offer to switch; the SGD line updates as you type and follows the
   running total; the CSV gets three trip columns; "Biggest expense" leaves trips out, and the Year
-  view gets a section showing that year's trips (contents to be confirmed with the user).
+  view gets a section listing that year's trips.
+- **Paying ahead (user decisions):** log on the day paid against the planned trip. Entries start in
+  SGD until the start date, the rate can be added later, and it all counts in the daily average.
