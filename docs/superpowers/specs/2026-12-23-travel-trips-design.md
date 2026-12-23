@@ -1,6 +1,6 @@
 # Travel trips: design
 
-**Status:** draft for approval · **Date:** 2026-12-23 · **Version:** not assigned (see Open)
+**Status:** approved by the user 2026-12-23 · **Date:** 2026-12-23 · **Version:** `v1.9.4` (ships before Invest brokers)
 
 ## Why
 
@@ -180,7 +180,10 @@ Shown on opening the app, in the existing launch pop-up queue, at most once a da
 
 Component boundaries, exact styling within the existing theme, the currency list, and helper names.
 
-## Open
+## Settled after approval
 
-- **Release order.** `v1.9.4` is reserved for Invest brokers. Whether trips ship before or after
-  that is the user's decision, and does not change this design.
+- **Release order (user, 2026-12-23):** trips ship first, as `v1.9.4`. Invest brokers moves back.
+- **While planning (builder's calls):** the start reminder asks once per trip, not daily, so it does
+  not nag. Finishing a trip with no end date, or a later one, sets the end date to today. An SGD
+  expense moved into a foreign-currency trip stays in SGD. Taking an untouched foreign entry out of
+  its trip shows its saved SGD amount, the one exception to "digits never change".
