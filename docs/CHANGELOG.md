@@ -16,6 +16,24 @@ Everything that has shipped, **newest first**. What is planned next lives in
 Learn investing with pretend money earned by logging. Shipped in stages so each one is useful
 alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
 
+### `v1.9.4` — Trips *(built, not released yet; outside Invest)*
+- ✨ **Trips.** Make a trip with a name, dates and a currency. While it is on, new expenses go to
+  it; the ✈️ chip on the calculator leaves a single expense out or picks another trip, including
+  one still to come (flights booked months ahead). One trip is on at a time.
+- ✨ **Spend in the trip's currency.** Type yen, see the SGD as you type. One exchange rate per
+  trip, set by the user and addable later. Changing it asks whether to update what's logged.
+  `amount` stays SGD everywhere; what was typed is kept in `original_amount`.
+- ✨ **Stats → Trip.** Total, daily average over the whole trip, and categories. The year page
+  gains "Trips in {year}".
+- 🔧 **Months leave trips out** and show a "not counted here" line instead. A year counts each
+  whole trip in the year it started. "Biggest expense" is everyday spending only. All rules live
+  in `src/lib/tripMath.ts`.
+- ✨ **Reminders on launch** to turn a trip on when it starts and to finish it after it ends.
+- 🔧 Backups, merge and CSV include trips (three new CSV columns at the end). Backups from before
+  `v1.9.4` still load.
+- 🔧 Invest's later stages move up one number: Brokers & trading `v1.9.5`, Learn & FX `v1.9.6`.
+- Design: `docs/superpowers/specs/2026-12-23-travel-trips-design.md`.
+
 ### `v1.9.3` — Real prices, pretend money *(2026-12-22)*
 - ✨ **Watchlist on Invest.** The 14 default tickers (5 ETFs; Tech, Chips, Healthcare,
   Defence) with latest price and day change, grouped with the latest New York

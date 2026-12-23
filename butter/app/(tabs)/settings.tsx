@@ -211,7 +211,7 @@ export default function SettingsScreen() {
           onPress: () =>
             Alert.alert(
               'Merge — records only',
-              'This brings in expense logs, categories and income history only. Your coins, streak, wardrobe and set-asides won’t change. Continue?',
+              'This brings in expense logs, categories, trips and income history only. Your coins, streak, wardrobe and set-asides won’t change. Continue?',
               [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'Merge', onPress: () => applyRestore('merge', picked!.text) },

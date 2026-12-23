@@ -17,6 +17,16 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.9.4',
+    pass: 'Phase 9',
+    title: 'Trips',
+    items: [
+      { tag: 'new', text: 'Going somewhere? Make a trip in Stats → Trip, or from the ✈️ chip when you add an expense. While it’s on, everything you log goes to it. Tap the chip to leave one expense out.' },
+      { tag: 'new', text: 'Type amounts in the trip’s currency and see the SGD as you type, using the exchange rate you set.' },
+      { tag: 'new', text: 'See what the whole trip cost in Stats → Trip. Your months leave trips out, and your year includes them.' },
+    ],
+  },
+  {
     version: '1.9.3',
     pass: 'Phase 9',
     title: 'Real prices, pretend money',

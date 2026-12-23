@@ -66,6 +66,7 @@ export default function TripPromptSheet({ onSettled }: Props) {
 
   const finish = () => {
     setTripStatus(trip.id, 'finished');
+    setMeta(FINISH_ASKED_KEY, today); // once a day at most, even if it's reopened
     advance();
   };
 

@@ -50,7 +50,8 @@ What changes as a result:
 - ✅ **Phase 7** — Due-date visibility, onboarding & interactive rewards (`v1.7.0`–`v1.7.3`)
 - ◑ **Phase 8** — Trust & durability, web-first: **Now** shipped (`v1.8.0`); **Next** (items 7–9) open
 - ◑ **Phase 9** — Invest (pretend-money investing): `v1.9.0` Wallet, `v1.9.1` Patch notes and
-  `v1.9.2` Wardrobe and `v1.9.3` Prices shipped. `v1.9.4` Brokers & trading and `v1.9.5` Learn & FX to come. Design:
+  `v1.9.2` Wardrobe and `v1.9.3` Prices shipped. `v1.9.4` Trips (outside Invest) is
+  built and waiting for release. `v1.9.5` Brokers & trading and `v1.9.6` Learn & FX to come. Design:
   `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`
 - ⏸ **Parked** — native build, phone notifications, content & economy backlog
 

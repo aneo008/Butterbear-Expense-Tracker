@@ -25,6 +25,8 @@ What it does today:
   transactions grouped by month.
 - **Insights** — month and year views: category donut, 12-month spending trend, a budget card
   (income · set aside · spendable · remaining), yearly highlights and year-on-year comparison.
+- **Trips** *(`v1.9.4`, built, not released yet)* — log to a trip with one switch, in its own
+  currency, and see each trip on its own. Months leave trips out; the year includes them.
 - **Money** — per-month income (salary history, bonuses, single-month overrides), recurring
   payments in groups with due dates, one-off and percentage set-asides, a due-date calendar and
   a launch reminder for payments due within 3 days.
