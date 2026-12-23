@@ -18,31 +18,41 @@ import {
   Snapshot,
   DevPatch,
   StorageStatus,
+  ExpenseInput,
+  Trip,
+  TripFields,
+  TripStatus,
 } from './types';
+import { finishedEndDate, recalcSgd } from '../lib/tripMath';
 import {
   InvestState, ConvertResult, parseInvestState, convertCoinsIn, returnCoinsOut, LESSON_REWARD,
 } from '../lib/investMath';
 import { Slot, EquippedMap, ITEMS_BY_ID } from '../constants/storeItems';
 import { applyEquip } from '../lib/equip';
 
-export type { StorageStatus, Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
+export type { StorageStatus, Trip, TripStatus, TripFields, ExpenseInput, Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
 
 export function insertExpense(expense: Omit<Expense, 'created_at'>): void {
   const db = getDb();
   db.runSync(
-    'INSERT INTO expenses (id, amount, category_id, note, spent_at, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-    [expense.id, expense.amount, expense.category_id, expense.note ?? null, expense.spent_at, new Date().toISOString()]
+    `INSERT INTO expenses (id, amount, category_id, note, spent_at, created_at, trip_id, original_amount, original_currency)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      expense.id, expense.amount, expense.category_id, expense.note ?? null, expense.spent_at, new Date().toISOString(),
+      expense.trip_id ?? null, expense.original_amount ?? null, expense.original_currency ?? null,
+    ]
   );
 }
 
-export function updateExpense(
-  id: string,
-  fields: { amount: number; category_id: string; note: string | null; spent_at: string }
-): void {
+export function updateExpense(id: string, fields: ExpenseInput): void {
   const db = getDb();
   db.runSync(
-    'UPDATE expenses SET amount = ?, category_id = ?, note = ?, spent_at = ? WHERE id = ?',
-    [fields.amount, fields.category_id, fields.note ?? null, fields.spent_at, id]
+    `UPDATE expenses SET amount = ?, category_id = ?, note = ?, spent_at = ?,
+       trip_id = ?, original_amount = ?, original_currency = ? WHERE id = ?`,
+    [
+      fields.amount, fields.category_id, fields.note ?? null, fields.spent_at,
+      fields.trip_id ?? null, fields.original_amount ?? null, fields.original_currency ?? null, id,
+    ]
   );
 }
 
@@ -146,6 +156,83 @@ export function getTopExpense(start: string, end: string): Expense | null {
      LIMIT 1`,
     [start, end]
   ) ?? null;
+}
+
+// ---- v1.9.4: trips (keep in lockstep with queries.web.ts) ----
+
+export function getTrips(): Trip[] {
+  return getDb().getAllSync<Trip>('SELECT * FROM trips ORDER BY start_date DESC');
+}
+
+/** Only one trip is on at a time: turning one on puts the other back to planned. */
+function demoteOthers(id: string): void {
+  getDb().runSync("UPDATE trips SET status = 'planned' WHERE status = 'on' AND id != ?", [id]);
+}
+
+function insertTripRaw(t: Trip, orIgnore: boolean): void {
+  getDb().runSync(
+    `INSERT ${orIgnore ? 'OR IGNORE ' : ''}INTO trips (id, name, start_date, end_date, currency, rate, status, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [t.id, t.name, t.start_date, t.end_date ?? null, t.currency, t.rate ?? null, t.status, t.created_at]
+  );
+}
+
+export function addTrip(trip: Trip): void {
+  getDb().withTransactionSync(() => {
+    if (trip.status === 'on') demoteOthers(trip.id);
+    insertTripRaw(trip, false);
+  });
+}
+
+/** Expenses in this trip that were typed in its currency (these lock the currency). */
+export function foreignEntryCount(tripId: string): number {
+  return getDb().getFirstSync<{ c: number }>(
+    'SELECT COUNT(*) as c FROM expenses WHERE trip_id = ? AND original_currency IS NOT NULL',
+    [tripId]
+  )?.c ?? 0;
+}
+
+/** `recalc` also re-converts the foreign entries already logged. */
+export function updateTrip(id: string, fields: TripFields, recalc: boolean): void {
+  const db = getDb();
+  db.withTransactionSync(() => {
+    const t = db.getFirstSync<Trip>('SELECT * FROM trips WHERE id = ?', [id]);
+    if (!t) return;
+    db.runSync('UPDATE trips SET name = ?, start_date = ?, end_date = ? WHERE id = ?', [
+      fields.name, fields.start_date, fields.end_date, id,
+    ]);
+    // Entries typed in the old currency would become nonsense under a new one.
+    if (fields.currency !== t.currency && foreignEntryCount(id) > 0) return;
+    db.runSync('UPDATE trips SET currency = ?, rate = ? WHERE id = ?', [fields.currency, fields.rate, id]);
+    if (!recalc || fields.rate === null) return;
+    const rows = db.getAllSync<{ id: string; original_amount: number }>(
+      'SELECT id, original_amount FROM expenses WHERE trip_id = ? AND original_currency = ? AND original_amount IS NOT NULL',
+      [id, fields.currency]
+    );
+    for (const r of rows) {
+      db.runSync('UPDATE expenses SET amount = ? WHERE id = ?', [recalcSgd(r.original_amount, fields.rate), r.id]);
+    }
+  });
+}
+
+export function setTripStatus(id: string, status: TripStatus): void {
+  const db = getDb();
+  db.withTransactionSync(() => {
+    const t = db.getFirstSync<Trip>('SELECT * FROM trips WHERE id = ?', [id]);
+    if (!t) return;
+    if (status === 'on') demoteOthers(id);
+    const end = status === 'finished' ? finishedEndDate(t, todayISO()) : t.end_date;
+    db.runSync('UPDATE trips SET status = ?, end_date = ? WHERE id = ?', [status, end, id]);
+  });
+}
+
+/** The trip's expenses are kept; they go back to being ordinary ones. */
+export function deleteTrip(id: string): void {
+  const db = getDb();
+  db.withTransactionSync(() => {
+    db.runSync('DELETE FROM trips WHERE id = ?', [id]);
+    db.runSync('UPDATE expenses SET trip_id = NULL WHERE trip_id = ?', [id]);
+  });
 }
 
 export function getAllCategories(): Category[] {
@@ -604,8 +691,11 @@ function insertCategoryRaw(c: Category, orIgnore: boolean): void {
 function insertExpenseRaw(e: Expense, orIgnore: boolean): void {
   const db = getDb();
   db.runSync(
-    `INSERT ${orIgnore ? 'OR IGNORE ' : ''}INTO expenses (id, amount, category_id, note, spent_at, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-    [e.id, e.amount, e.category_id, e.note ?? null, e.spent_at, e.created_at]
+    `INSERT ${orIgnore ? 'OR IGNORE ' : ''}INTO expenses (id, amount, category_id, note, spent_at, created_at, trip_id, original_amount, original_currency) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      e.id, e.amount, e.category_id, e.note ?? null, e.spent_at, e.created_at,
+      e.trip_id ?? null, e.original_amount ?? null, e.original_currency ?? null,
+    ]
   );
 }
 
@@ -848,6 +938,7 @@ export function devSetGameState(patch: DevPatch): void {
 export function devResetAll(preserveMetaKeys: string[] = []): void {
   const db = getDb();
   db.runSync('DELETE FROM expenses');
+  db.runSync('DELETE FROM trips');
   if (preserveMetaKeys.length) {
     const holes = preserveMetaKeys.map(() => '?').join(',');
     db.runSync(`DELETE FROM app_meta WHERE key NOT IN (${holes})`, preserveMetaKeys);

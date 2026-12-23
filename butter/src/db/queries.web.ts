@@ -20,14 +20,19 @@ import {
   Snapshot,
   DevPatch,
   StorageStatus,
+  ExpenseInput,
+  Trip,
+  TripFields,
+  TripStatus,
 } from './types';
+import { finishedEndDate, recalcSgd } from '../lib/tripMath';
 import {
   InvestState, ConvertResult, parseInvestState, convertCoinsIn, returnCoinsOut, LESSON_REWARD,
 } from '../lib/investMath';
 import { Slot, EquippedMap, ITEMS_BY_ID } from '../constants/storeItems';
 import { applyEquip } from '../lib/equip';
 
-export type { StorageStatus, Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
+export type { StorageStatus, Trip, TripStatus, TripFields, ExpenseInput, Expense, GameState, CategoryBreakdownRow, BudgetRow, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow, GameStateFull, Snapshot } from './types';
 
 const STORAGE_KEY = 'butter.db.v1';
 
@@ -43,6 +48,7 @@ type DB = {
   income_overrides: IncomeOverride[];
   allocation_history: AllocationHistoryRow[];
   allocation_amount_history: AllocationAmountHistoryRow[];
+  trips: Trip[];
   app_meta: Record<string, string>;
 };
 
@@ -76,6 +82,7 @@ function freshDB(): DB {
     income_overrides: [],
     allocation_history: [],
     allocation_amount_history: [],
+    trips: [],
     app_meta: {},
   };
 }
@@ -209,6 +216,7 @@ export function restoreFromUnreadable(snap: Snapshot): void {
 const ARRAY_FIELDS = [
   'expenses', 'categories', 'allocations', 'allocation_groups', 'salary_history',
   'income_events', 'income_overrides', 'allocation_history', 'allocation_amount_history',
+  'trips',
 ] as const;
 const OBJECT_FIELDS = ['game_state', 'budget', 'app_meta'] as const;
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
@@ -248,6 +256,7 @@ function applyParsed(parsed: Partial<DB>): void {
     income_overrides: parsed.income_overrides ?? [],
     allocation_history: parsed.allocation_history ?? [],
     allocation_amount_history: parsed.allocation_amount_history ?? [],
+    trips: parsed.trips ?? [],
     app_meta: parsed.app_meta ?? {},
   };
 }
@@ -306,10 +315,7 @@ export function insertExpense(expense: Omit<Expense, 'created_at'>): void {
   persist();
 }
 
-export function updateExpense(
-  id: string,
-  fields: { amount: number; category_id: string; note: string | null; spent_at: string }
-): void {
+export function updateExpense(id: string, fields: ExpenseInput): void {
   resync();
   const e = db.expenses.find(x => x.id === id);
   if (e) {
@@ -317,6 +323,9 @@ export function updateExpense(
     e.category_id = fields.category_id;
     e.note = fields.note ?? null;
     e.spent_at = fields.spent_at;
+    e.trip_id = fields.trip_id ?? null;
+    e.original_amount = fields.original_amount ?? null;
+    e.original_currency = fields.original_currency ?? null;
     persist();
   }
 }
@@ -405,6 +414,70 @@ export function getTopExpense(start: string, end: string): Expense | null {
     }
   }
   return top ? { ...top } : null;
+}
+
+// ---- v1.9.4: trips (keep in lockstep with queries.ts) ----
+
+export function getTrips(): Trip[] {
+  return clone([...db.trips].sort((a, b) => b.start_date.localeCompare(a.start_date)));
+}
+
+/** Only one trip is on at a time: turning one on puts the other back to planned. */
+function demoteOthers(id: string): void {
+  for (const t of db.trips) if (t.id !== id && t.status === 'on') t.status = 'planned';
+}
+
+export function addTrip(trip: Trip): void {
+  resync();
+  if (trip.status === 'on') demoteOthers(trip.id);
+  db.trips.push({ ...trip });
+  persist();
+}
+
+/** Expenses in this trip that were typed in its currency (these lock the currency). */
+export function foreignEntryCount(tripId: string): number {
+  return db.expenses.filter(e => e.trip_id === tripId && e.original_currency != null).length;
+}
+
+/** `recalc` also re-converts the foreign entries already logged. */
+export function updateTrip(id: string, fields: TripFields, recalc: boolean): void {
+  resync();
+  const t = db.trips.find(x => x.id === id);
+  if (!t) return;
+  t.name = fields.name;
+  t.start_date = fields.start_date;
+  t.end_date = fields.end_date;
+  // Entries typed in the old currency would become nonsense under a new one.
+  if (fields.currency === t.currency || foreignEntryCount(id) === 0) {
+    t.currency = fields.currency;
+    t.rate = fields.rate;
+    if (recalc && t.rate !== null) {
+      for (const e of db.expenses) {
+        if (e.trip_id === id && e.original_currency === t.currency && e.original_amount != null) {
+          e.amount = recalcSgd(e.original_amount, t.rate);
+        }
+      }
+    }
+  }
+  persist();
+}
+
+export function setTripStatus(id: string, status: TripStatus): void {
+  resync();
+  const t = db.trips.find(x => x.id === id);
+  if (!t) return;
+  if (status === 'on') demoteOthers(id);
+  if (status === 'finished') t.end_date = finishedEndDate(t, todayISO());
+  t.status = status;
+  persist();
+}
+
+/** The trip's expenses are kept; they go back to being ordinary ones. */
+export function deleteTrip(id: string): void {
+  resync();
+  db.trips = db.trips.filter(t => t.id !== id);
+  for (const e of db.expenses) if (e.trip_id === id) e.trip_id = null;
+  persist();
 }
 
 // ---- categories ----
@@ -930,6 +1003,7 @@ export function devSetGameState(patch: DevPatch): void {
  *  lose the user's real data. */
 export function devResetAll(preserveMetaKeys: string[] = []): void {
   db.expenses = [];
+  db.trips = [];
   const preserved: Record<string, string> = {};
   for (const k of preserveMetaKeys) {
     if (db.app_meta[k] !== undefined) preserved[k] = db.app_meta[k];

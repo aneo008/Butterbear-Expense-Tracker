@@ -34,6 +34,9 @@ export type Trip = {
   created_at: string;
 };
 
+/** What the trip form edits. */
+export type TripFields = Pick<Trip, 'name' | 'start_date' | 'end_date' | 'currency' | 'rate'>;
+
 export type GameState = {
   streak_count: number;
   last_log_date: string | null;

@@ -60,8 +60,13 @@ import {
   getAllocationAmountHistory,
   addAllocationAmountHistory as addAllocationAmountHistoryQuery,
   deleteAllocationAmountHistory as deleteAllocationAmountHistoryQuery,
+  getTrips,
+  addTrip as addTripQuery,
+  updateTrip as updateTripQuery,
+  setTripStatus as setTripStatusQuery,
+  deleteTrip as deleteTripQuery,
 } from '../db/queries';
-import { DevPatch, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow } from '../db/types';
+import { DevPatch, ExpenseInput, Trip, TripFields, TripStatus, Allocation, AllocationGroup, SalaryRow, IncomeEvent, IncomeOverride, AllocationHistoryRow, AllocationAmountHistoryRow } from '../db/types';
 import { serializeBackup, parseBackup } from '../lib/backup';
 import { packDevBackup, unpackDevBackup } from '../lib/devSandbox';
 
@@ -146,6 +151,7 @@ type ExpenseStore = {
   incomeOverrides: IncomeOverride[]; // v1.5.6: per-month keyed-in income
   allocationHistory: AllocationHistoryRow[]; // v1.5.9: recorded historical actuals (record-only)
   allocationAmountHistory: AllocationAmountHistoryRow[]; // v1.6.5: effective-dated amount/percent changes (feeds budget math)
+  trips: Trip[]; // v1.9.4: newest start date first
   investState: InvestState; // v1.9.0: Invest wallet, tour/lesson progress
   isAddSheetOpen: boolean;
   editingExpense: Expense | null;
@@ -161,11 +167,11 @@ type ExpenseStore = {
   lastCelebration: Celebration;
 
   loadData: () => void;
-  addExpense: (expense: Omit<Expense, 'id' | 'created_at'>) => void;
+  addExpense: (expense: ExpenseInput) => void;
   // v1.7.2: pay out a pending milestone chest. Returns false if it wasn't
   // pending (already claimed, or stale UI) — callers can skip the celebration.
   claimChest: (day: number) => boolean;
-  editExpense: (id: string, fields: { amount: number; category_id: string; note: string | null; spent_at: string }) => void;
+  editExpense: (id: string, fields: ExpenseInput) => void;
   removeExpense: (id: string) => void;
   createCategory: (fields: { name: string; icon: string; color: string }) => Category;
   openAddSheet: () => void;
@@ -201,6 +207,11 @@ type ExpenseStore = {
   deleteAllocationHistory: (id: string) => void;
   addAllocationAmountHistory: (fields: Omit<AllocationAmountHistoryRow, 'id'>) => void;
   deleteAllocationAmountHistory: (id: string) => void;
+  // v1.9.4 trips
+  addTrip: (fields: Omit<Trip, 'id' | 'created_at'>) => string;
+  updateTrip: (id: string, fields: TripFields, recalc: boolean) => void;
+  setTripStatus: (id: string, status: TripStatus) => void;
+  deleteTrip: (id: string) => void;
   // Dev tools
   devActive: boolean; // dev sandbox in effect this session (changes revert on exit)
   devSetGameState: (patch: DevPatch) => void;
@@ -234,6 +245,7 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
   incomeOverrides: [],
   allocationHistory: [],
   allocationAmountHistory: [],
+  trips: [],
   investState: emptyInvestState(),
   isAddSheetOpen: false,
   editingExpense: null,
@@ -257,8 +269,9 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
     const incomeOverrides = getIncomeOverrides();
     const allocationHistory = getAllocationHistory();
     const allocationAmountHistory = getAllocationAmountHistory();
+    const trips = getTrips();
     const investState = getInvestState();
-    set({ expenses, todayTotal, categories, gameState, ownedItems, equippedItems, income, allocations, allocationGroups, salaryHistory, incomeEvents, incomeOverrides, allocationHistory, allocationAmountHistory, investState, dataVersion: get().dataVersion + 1 });
+    set({ expenses, todayTotal, categories, gameState, ownedItems, equippedItems, income, allocations, allocationGroups, salaryHistory, incomeEvents, incomeOverrides, allocationHistory, allocationAmountHistory, trips, investState, dataVersion: get().dataVersion + 1 });
   },
 
   addExpense: (expense) => {
@@ -426,6 +439,26 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
   },
   deleteAllocationAmountHistory: (id) => {
     deleteAllocationAmountHistoryQuery(id);
+    get().loadData();
+  },
+
+  // v1.9.4 trips
+  addTrip: (fields) => {
+    const id = `trip-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    addTripQuery({ ...fields, id, created_at: new Date().toISOString() });
+    get().loadData();
+    return id;
+  },
+  updateTrip: (id, fields, recalc) => {
+    updateTripQuery(id, fields, recalc);
+    get().loadData();
+  },
+  setTripStatus: (id, status) => {
+    setTripStatusQuery(id, status);
+    get().loadData();
+  },
+  deleteTrip: (id) => {
+    deleteTripQuery(id);
     get().loadData();
   },
 

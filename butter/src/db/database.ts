@@ -106,6 +106,17 @@ export async function initDatabase(): Promise<void> {
       amount        REAL,
       percent       REAL
     );
+
+    CREATE TABLE IF NOT EXISTS trips (
+      id         TEXT PRIMARY KEY,
+      name       TEXT NOT NULL,
+      start_date TEXT NOT NULL,
+      end_date   TEXT,
+      currency   TEXT NOT NULL,
+      rate       REAL,
+      status     TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
   `);
 
   // Phase 5b additive columns on allocations (recurring-payment fields). The table
@@ -116,6 +127,15 @@ export async function initDatabase(): Promise<void> {
       database.execSync(`ALTER TABLE allocations ADD COLUMN ${col};`);
     } catch {
       // Column already exists — expected on every launch after the first.
+    }
+  }
+
+  // v1.9.4: trip link + what was typed in the trip's currency.
+  for (const col of ['trip_id TEXT', 'original_amount REAL', 'original_currency TEXT']) {
+    try {
+      database.execSync(`ALTER TABLE expenses ADD COLUMN ${col};`);
+    } catch {
+      // Column already exists.
     }
   }
 

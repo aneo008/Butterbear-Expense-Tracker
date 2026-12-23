@@ -4,9 +4,12 @@ import {
   initWebStore, insertExpense, getSaveHealthy, onSaveHealthChange, setMeta, backfillClaimedChests,
   getStorageStatus, getUnreadableRaw, startFresh, restoreFromUnreadable, getSnapshot,
   getInvestState, investCoinsIn, investCoinsOut, finishLessonDeck, markInvestSeen,
+  updateExpense, getAllExpenses, getTrips, addTrip, updateTrip, setTripStatus, deleteTrip, foreignEntryCount,
 } from './queries.web';
 import { emptyInvestState } from '../lib/investMath';
 import { fullSnapshot } from '../test/fixtures';
+import { Trip } from './types';
+import { todayISO } from '../lib/date';
 
 const KEY = 'butter.db.v1';
 let store: MemoryStorage;
@@ -280,4 +283,100 @@ it('keeps the Invest wallet and a mixed outfit through purchase, sale and backup
   expect(getOwnedItems()).toEqual(['babydoll_gingham', 'mini_skirt']);
   expect(getGameState().coins).toBe(90);
   expect(getInvestState().sbd_cents).toBe(200_000);
+});
+
+describe('trips', () => {
+  const trip = (id: string, more: Partial<Trip> = {}): Trip => ({
+    id, name: id, start_date: '2026-06-01', end_date: null, currency: 'JPY', rate: 115,
+    status: 'planned', created_at: 'x', ...more,
+  });
+  const yen = (id: string, tripId: string, original: number, amount: number) => ({
+    ...expense(id), amount, trip_id: tripId, original_amount: original, original_currency: 'JPY',
+  });
+  const status = (id: string) => getTrips().find(t => t.id === id)!.status;
+  const byId = (id: string) => getAllExpenses().find(e => e.id === id)!;
+
+  it('loads data saved before trips existed', () => {
+    insertExpense(expense('a'));
+    const old = stored();
+    delete old.trips;
+    store.map.set(KEY, JSON.stringify(old));
+    initWebStore();
+    expect(getTrips()).toEqual([]);
+    insertExpense(expense('b'));
+    expect(stored().expenses).toHaveLength(2);
+    expect(stored().trips).toEqual([]);
+  });
+
+  it('only one trip is on', () => {
+    addTrip(trip('A', { status: 'on' }));
+    addTrip(trip('B', { status: 'on' }));
+    expect([status('A'), status('B')]).toEqual(['planned', 'on']);
+    setTripStatus('A', 'on');
+    expect([status('A'), status('B')]).toEqual(['on', 'planned']);
+  });
+
+  it('lists the newest start date first', () => {
+    addTrip(trip('old', { start_date: '2025-01-01' }));
+    addTrip(trip('new', { start_date: '2026-01-01' }));
+    expect(getTrips().map(t => t.id)).toEqual(['new', 'old']);
+  });
+
+  it('finishing fills the end date', () => {
+    addTrip(trip('A', { status: 'on' }));
+    setTripStatus('A', 'finished');
+    expect(getTrips()[0]).toMatchObject({ status: 'finished', end_date: todayISO() });
+  });
+
+  it('deleting a trip keeps its expenses', () => {
+    addTrip(trip('A'));
+    insertExpense(yen('e', 'A', 1150, 10));
+    deleteTrip('A');
+    expect(getTrips()).toEqual([]);
+    expect(byId('e')).toMatchObject({ trip_id: null, amount: 10, original_amount: 1150, original_currency: 'JPY' });
+  });
+
+  it('recalculates only when asked, and never touches SGD entries', () => {
+    addTrip(trip('A'));
+    insertExpense(yen('e', 'A', 1150, 10));
+    insertExpense({ ...expense('sgd'), amount: 50, trip_id: 'A' });
+    const { name, start_date, end_date, currency } = trip('A');
+    updateTrip('A', { name, start_date, end_date, currency, rate: 100 }, false);
+    expect(byId('e').amount).toBe(10);
+    updateTrip('A', { name, start_date, end_date, currency, rate: 100 }, true);
+    expect(byId('e').amount).toBe(11.5);
+    expect(byId('sgd').amount).toBe(50);
+  });
+
+  it('never recalculates to zero', () => {
+    addTrip(trip('A'));
+    insertExpense(yen('e', 'A', 1, 0.01));
+    updateTrip('A', { ...trip('A'), rate: 1000 }, true);
+    expect(byId('e').amount).toBe(0.01);
+  });
+
+  it('will not change currency once foreign entries exist', () => {
+    addTrip(trip('A'));
+    insertExpense(yen('e', 'A', 1150, 10));
+    expect(foreignEntryCount('A')).toBe(1);
+    updateTrip('A', { ...trip('A'), name: 'Renamed', currency: 'EUR', rate: 0.7 }, true);
+    expect(getTrips()[0]).toMatchObject({ name: 'Renamed', currency: 'JPY', rate: 115, status: 'planned' });
+    expect(byId('e').amount).toBe(10);
+  });
+
+  it('saves and clears the trip fields on edit', () => {
+    addTrip(trip('A'));
+    insertExpense(expense('e'));
+    const base = { amount: 10, category_id: 'food', note: null, spent_at: '2026-12-13' };
+    updateExpense('e', { ...base, trip_id: 'A', original_amount: 1150, original_currency: 'JPY' });
+    expect(byId('e')).toMatchObject({ trip_id: 'A', original_amount: 1150, original_currency: 'JPY' });
+    updateExpense('e', base);
+    expect(byId('e')).toMatchObject({ trip_id: null, original_amount: null, original_currency: null });
+  });
+
+  it('is unreadable when trips is not a list', () => {
+    store.map.set(KEY, JSON.stringify({ ...stored(), trips: 5 }));
+    initWebStore();
+    expect(getStorageStatus()).toBe('unreadable');
+  });
 });

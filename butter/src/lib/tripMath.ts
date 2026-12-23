@@ -21,6 +21,11 @@ export function toSgd(foreign: number, rate: number): number {
   return round2(foreign / rate);
 }
 
+/** An already-saved foreign amount at a new rate. Never falls to zero: it was real money. */
+export function recalcSgd(original: number, rate: number): number {
+  return Math.max(0.01, toSgd(original, rate));
+}
+
 /** Read a typed rate either way round, returning foreign units per 1 SGD (null if unusable). */
 export function parseRate(text: string, direction: 'perSgd' | 'perForeign'): number | null {
   const n = Number(text.trim().replace(/,/g, ''));
