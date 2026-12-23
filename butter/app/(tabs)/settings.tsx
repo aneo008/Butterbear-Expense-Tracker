@@ -20,6 +20,7 @@ import {
   getAllExpenses,
   getAllCategories,
   getExpensesBetween,
+  getTrips,
   replaceAllData,
   mergeData,
   getMeta,
@@ -134,7 +135,7 @@ export default function SettingsScreen() {
         Alert.alert('Nothing to export', 'There are no expenses in that range yet.');
         return;
       }
-      const csv = expensesToCSV(expenses, getAllCategories());
+      const csv = expensesToCSV(expenses, getAllCategories(), getTrips());
       await writeAndShare(`butter-${range}-${stamp()}.csv`, csv, 'text/csv');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (e: any) {
@@ -165,7 +166,7 @@ export default function SettingsScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         Alert.alert('Restored', `Replaced all data with ${snap.expenses.length} expenses.`);
       } else {
-        const { expensesAdded, categoriesAdded, incomeEventsAdded, salaryRowsAdded } = mergeData(snap);
+        const { expensesAdded, categoriesAdded, incomeEventsAdded, salaryRowsAdded, tripsAdded } = mergeData(snap);
         loadData();
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         const parts = [
@@ -173,6 +174,7 @@ export default function SettingsScreen() {
           ...(categoriesAdded > 0 ? [`${categoriesAdded} ${categoriesAdded === 1 ? 'category' : 'categories'}`] : []),
           ...(incomeEventsAdded > 0 ? [`${incomeEventsAdded} income ${incomeEventsAdded === 1 ? 'entry' : 'entries'}`] : []),
           ...(salaryRowsAdded > 0 ? [`${salaryRowsAdded} salary ${salaryRowsAdded === 1 ? 'change' : 'changes'}`] : []),
+          ...(tripsAdded > 0 ? [`${tripsAdded} ${tripsAdded === 1 ? 'trip' : 'trips'}`] : []),
         ];
         Alert.alert('Merged', `Added ${parts.join(', ')}.`);
       }
@@ -200,7 +202,7 @@ export default function SettingsScreen() {
     Alert.alert(
       'Restore backup',
       `From "${picked.name}".\n\n` +
-        '• Merge — adds expense logs, categories & income history (bonuses, salary changes) you don’t already have. Your coins, streak, wardrobe and set-asides stay unchanged.\n' +
+        '• Merge — adds expense logs, categories, trips & income history (bonuses, salary changes) you don’t already have. Your coins, streak, wardrobe and set-asides stay unchanged.\n' +
         '• Replace — wipes current data and restores the backup in full (coins, streak, wardrobe, set-asides & income history and all).',
       [
         { text: 'Cancel', style: 'cancel' },

@@ -48,3 +48,25 @@ describe('invest wallet in backups', () => {
     expect(() => parseBackup(serializeBackup(snap))).toThrow(/progress \(game state\)/);
   });
 });
+
+describe('trips in backups', () => {
+  const withTrip = (more: object) => {
+    const snap = fullSnapshot();
+    return JSON.stringify({ ...snap, version: 1, trips: [{ ...snap.trips[0], ...more }] });
+  };
+  it('loads a backup from before trips', () => {
+    const { trips: _trips, ...old } = fullSnapshot();
+    expect(parseBackup(JSON.stringify({ ...old, version: 1 })).trips).toEqual([]);
+  });
+  it('accepts a trip with no rate yet', () => {
+    expect(parseBackup(withTrip({ rate: null })).trips[0].rate).toBeNull();
+  });
+  it.each([{ rate: 0 }, { rate: '115' }, { status: 'maybe' }, { start_date: null }])('rejects a bad trip %j', bad => {
+    expect(() => parseBackup(withTrip(bad))).toThrow(/trips/);
+  });
+  it('rejects a non-number original_amount', () => {
+    const snap = fullSnapshot();
+    const bad = { ...snap, version: 1, expenses: [{ ...snap.expenses[1], original_amount: '1200' }] };
+    expect(() => parseBackup(JSON.stringify(bad))).toThrow(/expenses/);
+  });
+});

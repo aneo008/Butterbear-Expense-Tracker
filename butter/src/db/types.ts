@@ -176,6 +176,7 @@ export type Snapshot = {
   income_overrides: IncomeOverride[];
   allocation_history: AllocationHistoryRow[];
   allocation_amount_history: AllocationAmountHistoryRow[];
+  trips: Trip[];
 };
 
 // Dev-only: directly patch game_state fields (used by the developer panel).

@@ -5,6 +5,7 @@ import {
   getStorageStatus, getUnreadableRaw, startFresh, restoreFromUnreadable, getSnapshot,
   getInvestState, investCoinsIn, investCoinsOut, finishLessonDeck, markInvestSeen,
   updateExpense, getAllExpenses, getTrips, addTrip, updateTrip, setTripStatus, deleteTrip, foreignEntryCount,
+  mergeData, replaceAllData,
 } from './queries.web';
 import { emptyInvestState } from '../lib/investMath';
 import { fullSnapshot } from '../test/fixtures';
@@ -150,7 +151,7 @@ describe('unreadable stored data', () => {
     loadRaw('{not json');
     restoreFromUnreadable(fullSnapshot());
     expect(getStorageStatus()).toBe('ok');
-    expect(stored().expenses.map((e: { id: string }) => e.id)).toEqual(['e1']);
+    expect(stored().expenses.map((e: { id: string }) => e.id)).toEqual(fullSnapshot().expenses.map(e => e.id));
   });
 
   it('ignores a non-database value appearing mid-session instead of saving over real data', () => {
@@ -372,6 +373,24 @@ describe('trips', () => {
     expect(byId('e')).toMatchObject({ trip_id: 'A', original_amount: 1150, original_currency: 'JPY' });
     updateExpense('e', base);
     expect(byId('e')).toMatchObject({ trip_id: null, original_amount: null, original_currency: null });
+  });
+
+  it('restores trips from a backup', () => {
+    addTrip(trip('gone'));
+    replaceAllData(fullSnapshot());
+    expect(getSnapshot().trips).toEqual(fullSnapshot().trips);
+  });
+
+  it('merge adds trips by id, once', () => {
+    expect(mergeData(fullSnapshot()).tripsAdded).toBe(1);
+    expect(mergeData(fullSnapshot()).tripsAdded).toBe(0);
+    expect(getTrips()).toHaveLength(1);
+  });
+
+  it('merge never leaves two trips on', () => {
+    addTrip(trip('A', { status: 'on' }));
+    mergeData({ ...fullSnapshot(), trips: [trip('B', { status: 'on' }), trip('C', { status: 'on' })] });
+    expect([status('A'), status('B'), status('C')]).toEqual(['on', 'planned', 'planned']);
   });
 
   it('is unreadable when trips is not a list', () => {

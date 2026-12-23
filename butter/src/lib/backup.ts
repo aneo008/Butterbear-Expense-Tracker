@@ -16,6 +16,7 @@ export type Backup = {
   income_overrides: Snapshot['income_overrides'];
   allocation_history: Snapshot['allocation_history'];
   allocation_amount_history: Snapshot['allocation_amount_history'];
+  trips: Snapshot['trips'];
 };
 
 /** Serialize a full app snapshot into a versioned JSON backup string. */
@@ -34,6 +35,7 @@ export function serializeBackup(snap: Snapshot): string {
     income_overrides: snap.income_overrides,
     allocation_history: snap.allocation_history,
     allocation_amount_history: snap.allocation_amount_history,
+    trips: snap.trips,
   };
   return JSON.stringify(backup, null, 2);
 }
@@ -46,6 +48,7 @@ export function serializeBackup(snap: Snapshot): string {
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isStrOrNull = (v: unknown) => v === null || v === undefined || isStr(v);
+const isNumOrNull = (v: unknown) => v === null || v === undefined || isNum(v);
 
 function checkRows(rows: unknown[], section: string, check: (r: Record<string, unknown>) => boolean): void {
   for (let i = 0; i < rows.length; i++) {
@@ -88,7 +91,8 @@ export function parseBackup(text: string): Snapshot {
 
   checkRows(b.expenses, 'expenses', r =>
     isStr(r.id) && isNum(r.amount) && isStr(r.category_id) && isStr(r.spent_at) &&
-    isStr(r.created_at) && isStrOrNull(r.note)
+    isStr(r.created_at) && isStrOrNull(r.note) &&
+    isStrOrNull(r.trip_id) && isNumOrNull(r.original_amount) && isStrOrNull(r.original_currency) // v1.9.4
   );
   checkRows(b.categories, 'categories', r =>
     isStr(r.id) && isStr(r.name) && isStr(r.icon) && isStr(r.color)
@@ -127,6 +131,13 @@ export function parseBackup(text: string): Snapshot {
     isStr(r.id) && isStr(r.allocation_id) && isStr(r.from_month) && (isNum(r.amount) || isNum(r.percent))
   );
 
+  const trips = Array.isArray(b.trips) ? b.trips : []; // absent pre-1.9.4
+  checkRows(trips, 'trips', r =>
+    isStr(r.id) && isStr(r.name) && isStr(r.start_date) && isStrOrNull(r.end_date) &&
+    isStr(r.currency) && (r.rate === null || (isNum(r.rate) && r.rate > 0)) && isStr(r.created_at) &&
+    (r.status === 'planned' || r.status === 'on' || r.status === 'finished')
+  );
+
   if (b.game_state !== undefined) {
     checkRows([b.game_state], 'progress (game state)', r =>
       isNum(r.streak_count) && isNum(r.longest_streak) && isNum(r.total_entries) &&
@@ -147,5 +158,6 @@ export function parseBackup(text: string): Snapshot {
     income_overrides: incomeOverrides,
     allocation_history: allocationHistory,
     allocation_amount_history: allocationAmountHistory,
+    trips,
   };
 }

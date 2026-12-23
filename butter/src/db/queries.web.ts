@@ -852,6 +852,7 @@ export function getSnapshot(): Snapshot {
     income_overrides: getIncomeOverrides(),
     allocation_history: getAllocationHistory(),
     allocation_amount_history: getAllocationAmountHistory(),
+    trips: getTrips(),
   };
 }
 
@@ -869,6 +870,7 @@ export function replaceAllData(snap: Snapshot): void {
   db.income_overrides = clone(snap.income_overrides ?? []);
   db.allocation_history = clone(snap.allocation_history ?? []);
   db.allocation_amount_history = clone(snap.allocation_amount_history ?? []);
+  db.trips = clone(snap.trips ?? []);
   persist();
 }
 
@@ -880,6 +882,7 @@ export type MergeResult = {
   incomeOverridesAdded: number;
   allocationHistoryAdded: number;
   allocationAmountHistoryAdded: number;
+  tripsAdded: number;
 };
 
 /**
@@ -897,6 +900,7 @@ export function mergeData(snap: Snapshot): MergeResult {
   let incomeOverridesAdded = 0;
   let allocationHistoryAdded = 0;
   let allocationAmountHistoryAdded = 0;
+  let tripsAdded = 0;
   const catIds = new Set(db.categories.map(c => c.id));
   for (const c of snap.categories ?? []) {
     if (!catIds.has(c.id)) {
@@ -959,8 +963,17 @@ export function mergeData(snap: Snapshot): MergeResult {
       allocationAmountHistoryAdded += 1;
     }
   }
+  // trips: by id. An incoming trip never takes over as the one that's on.
+  const tripIds = new Set(db.trips.map(t => t.id));
+  for (const t of snap.trips ?? []) {
+    if (tripIds.has(t.id)) continue;
+    const anotherOn = t.status === 'on' && db.trips.some(x => x.status === 'on');
+    db.trips.push({ ...t, status: anotherOn ? 'planned' : t.status });
+    tripIds.add(t.id);
+    tripsAdded += 1;
+  }
   persist();
-  return { categoriesAdded, expensesAdded, incomeEventsAdded, salaryRowsAdded, incomeOverridesAdded, allocationHistoryAdded, allocationAmountHistoryAdded };
+  return { categoriesAdded, expensesAdded, incomeEventsAdded, salaryRowsAdded, incomeOverridesAdded, allocationHistoryAdded, allocationAmountHistoryAdded, tripsAdded };
 }
 
 // ---- app_meta ----

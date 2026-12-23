@@ -677,6 +677,7 @@ export function getSnapshot(): Snapshot {
     income_overrides: getIncomeOverrides(),
     allocation_history: getAllocationHistory(),
     allocation_amount_history: getAllocationAmountHistory(),
+    trips: getTrips(),
   };
 }
 
@@ -763,6 +764,8 @@ export function replaceAllData(snap: Snapshot): void {
         [h.id, h.allocation_id, h.from_month, h.amount ?? null, h.percent ?? null]
       );
     }
+    db.runSync('DELETE FROM trips');
+    for (const t of snap.trips ?? []) insertTripRaw(t, false);
   });
 }
 
@@ -774,6 +777,7 @@ export type MergeResult = {
   incomeOverridesAdded: number;
   allocationHistoryAdded: number;
   allocationAmountHistoryAdded: number;
+  tripsAdded: number;
 };
 
 /**
@@ -793,6 +797,7 @@ export function mergeData(snap: Snapshot): MergeResult {
   let incomeOverridesAdded = 0;
   let allocationHistoryAdded = 0;
   let allocationAmountHistoryAdded = 0;
+  let tripsAdded = 0;
   db.withTransactionSync(() => {
     const catBefore = count('categories');
     const expBefore = count('expenses');
@@ -840,6 +845,14 @@ export function mergeData(snap: Snapshot): MergeResult {
         [h.id, h.allocation_id, h.from_month, h.amount ?? null, h.percent ?? null, h.allocation_id, h.allocation_id, h.from_month]
       );
     }
+    // trips: by id. An incoming trip never takes over as the one that's on.
+    const tripBefore = count('trips');
+    for (const t of snap.trips ?? []) {
+      const anotherOn = t.status === 'on' &&
+        db.getFirstSync<{ id: string }>("SELECT id FROM trips WHERE status = 'on' LIMIT 1") != null;
+      insertTripRaw({ ...t, status: anotherOn ? 'planned' : t.status }, true);
+    }
+    tripsAdded = count('trips') - tripBefore;
     categoriesAdded = count('categories') - catBefore;
     expensesAdded = count('expenses') - expBefore;
     incomeEventsAdded = count('income_events') - evtBefore;
@@ -848,7 +861,7 @@ export function mergeData(snap: Snapshot): MergeResult {
     allocationHistoryAdded = count('allocation_history') - histBefore;
     allocationAmountHistoryAdded = count('allocation_amount_history') - amtHistBefore;
   });
-  return { categoriesAdded, expensesAdded, incomeEventsAdded, salaryRowsAdded, incomeOverridesAdded, allocationHistoryAdded, allocationAmountHistoryAdded };
+  return { categoriesAdded, expensesAdded, incomeEventsAdded, salaryRowsAdded, incomeOverridesAdded, allocationHistoryAdded, allocationAmountHistoryAdded, tripsAdded };
 }
 
 // ---- save health (v1.8.0) ----
