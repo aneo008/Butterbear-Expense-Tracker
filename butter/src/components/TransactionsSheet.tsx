@@ -10,6 +10,7 @@ import * as Haptics from '../lib/haptics';
 import { useExpenseStore } from '../store/useExpenseStore';
 import { Expense, getAllExpenses } from '../db/queries';
 import { formatDateLabel, formatMonthLong, currentMonth } from '../lib/date';
+import { monthSections, tripOf } from '../lib/tripMath';
 import { colors, radius, fonts, softShadow } from '../constants/theme';
 
 // Two-state "notification-shade" sheet over the Home stage. Collapsed shows a peek
@@ -23,30 +24,14 @@ const VELOCITY_SNAP = 450; // px/s fling threshold to open/close
 
 const fmt = (n: number) => n.toFixed(2);
 
-type Section = { month: string; total: number; data: Expense[] };
-
-function groupByMonth(expenses: Expense[]): Section[] {
-  const map = new Map<string, Expense[]>();
-  for (const e of expenses) {
-    const m = e.spent_at.slice(0, 7);
-    const l = map.get(m);
-    if (l) l.push(e);
-    else map.set(m, [e]);
-  }
-  // getAllExpenses() is newest-first, so insertion order keeps months newest-first.
-  return Array.from(map.entries()).map(([month, data]) => ({
-    month,
-    data,
-    total: data.reduce((s, e) => s + e.amount, 0),
-  }));
-}
-
 export default function TransactionsSheet() {
   const categories = useExpenseStore(s => s.categories);
   const dataVersion = useExpenseStore(s => s.dataVersion);
   const openEditSheet = useExpenseStore(s => s.openEditSheet);
 
-  const sections = useMemo(() => groupByMonth(getAllExpenses()), [dataVersion]);
+  const trips = useExpenseStore(s => s.trips);
+
+  const sections = useMemo(() => monthSections(getAllExpenses(), trips), [dataVersion, trips]);
 
   // Collapsible months — only the current month is open by default. Headers (with
   // subtotals) always show; collapsing a month just hides its rows (data: []).
@@ -172,12 +157,13 @@ export default function TransactionsSheet() {
                       <Text style={styles.sectionChevron}>{open ? '▾' : '▸'}</Text>
                       <Text style={styles.sectionMonth}>{formatMonthLong(section.month)}</Text>
                     </View>
-                    <Text style={styles.sectionTotal}>SGD {fmt(section.total)}</Text>
+                    <Text style={styles.sectionTotal}>SGD {fmt(section.total)}{section.tripTotal > 0 ? ` + ✈️ SGD ${fmt(section.tripTotal)}` : ''}</Text>
                   </TouchableOpacity>
                 );
               }}
               renderItem={({ item }) => {
                 const cat = catInfo(item.category_id);
+                const trip = tripOf(item, trips);
                 return (
                   <TouchableOpacity onPress={() => handleEdit(item)} activeOpacity={0.7} style={styles.row}>
                     <View style={[styles.dot, { backgroundColor: cat.color }]}>
@@ -186,7 +172,7 @@ export default function TransactionsSheet() {
                     <View style={styles.rowMid}>
                       <Text style={styles.rowCat}>{cat.name}</Text>
                       <Text style={styles.rowDate}>
-                        {formatDateLabel(item.spent_at)}{item.note ? ` · ${item.note}` : ''}
+                        {formatDateLabel(item.spent_at)}{item.note ? ` · ${item.note}` : ''}{trip ? ` · ✈️ ${trip.name}` : ''}
                       </Text>
                     </View>
                     <Text style={styles.rowAmount}>SGD {fmt(item.amount)}</Text>

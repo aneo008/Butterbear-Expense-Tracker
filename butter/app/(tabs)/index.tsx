@@ -15,6 +15,7 @@ import Mascot, { MascotHandle } from '../../src/components/Mascot';
 import TutorialSheet from '../../src/components/TutorialSheet';
 import WhatsNewSheet from '../../src/components/WhatsNewSheet';
 import DueReminderSheet from '../../src/components/DueReminderSheet';
+import TripPromptSheet from '../../src/components/TripPromptSheet';
 import ChestClaimSheet from '../../src/components/ChestClaimSheet';
 import StreakSheet from '../../src/components/StreakSheet';
 import CoinSheet from '../../src/components/CoinSheet';
@@ -31,6 +32,7 @@ function formatCurrency(amount: number): string {
 export default function HomeScreen() {
   const { todayTotal, gameState, equippedItems, openAddSheet, celebrationSignal, lastCelebration } = useExpenseStore();
   const router = useRouter();
+  const tripOn = useExpenseStore(s => s.trips.find(t => t.status === 'on'));
 
   const mascotRef = useRef<MascotHandle>(null);
 
@@ -101,7 +103,7 @@ export default function HomeScreen() {
   // have had their turn — so a "Later" is never the last word on it.
   const reofferedOnLaunch = useRef(false);
   useEffect(() => {
-    if (popupPhase < 3 || reofferedOnLaunch.current || pendingChests.length === 0) return;
+    if (popupPhase < 4 || reofferedOnLaunch.current || pendingChests.length === 0) return;
     reofferedOnLaunch.current = true;
     setChestOffer(Math.max(...pendingChests));
   }, [popupPhase, pendingChests]);
@@ -160,6 +162,17 @@ export default function HomeScreen() {
           </Text>
         </View>
 
+        {tripOn && (
+          <Pressable
+            onPress={() => router.push({ pathname: '/insights', params: { trip: tripOn.id, at: String(Date.now()) } })}
+            style={styles.tripPill}
+            accessibilityRole="button"
+            accessibilityLabel={`${tripOn.name} is on. See the trip`}
+          >
+            <Text style={styles.tripPillText} numberOfLines={1}>✈️ {tripOn.name} · on</Text>
+          </Pressable>
+        )}
+
         {/* Mascot + speech bubble */}
         <View style={styles.mascotArea}>
           <View style={styles.bubble}>
@@ -187,6 +200,7 @@ export default function HomeScreen() {
       <TutorialSheet onSettled={() => setPopupPhase(p => Math.max(p, 1))} />
       {popupPhase >= 1 && <WhatsNewSheet onSettled={() => setPopupPhase(p => Math.max(p, 2))} />}
       {popupPhase >= 2 && <DueReminderSheet onSettled={() => setPopupPhase(p => Math.max(p, 3))} />}
+      {popupPhase >= 3 && <TripPromptSheet onSettled={() => setPopupPhase(p => Math.max(p, 4))} />}
       <ChestClaimSheet
         day={chestOffer}
         onClaimed={() => setCoinKey(k => k + 1)} // coin-fly on claim
@@ -234,6 +248,12 @@ const styles = StyleSheet.create({
   totalLabel: { fontSize: 14, color: colors.textSoft, fontFamily: fonts.bodyMedium, marginBottom: 2 },
   totalAmount: { fontSize: 42, fontFamily: fonts.display, color: colors.textBrown },
   totalCurrency: { fontSize: 22, color: colors.textSoft, fontFamily: fonts.displaySemi },
+
+  tripPill: {
+    alignSelf: 'center', marginTop: 10, marginHorizontal: 20, paddingHorizontal: 16, paddingVertical: 7,
+    borderRadius: radius.pill, backgroundColor: colors.mint,
+  },
+  tripPillText: { fontSize: 13, fontFamily: fonts.bodyBold, color: colors.textBrown },
 
   mascotArea: {
     alignItems: 'center',

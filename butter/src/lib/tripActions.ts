@@ -34,6 +34,9 @@ export function confirmSwitch(name: string, tripId: string | null, then: () => v
 
 /** Turn a saved trip on. Callers confirm a switch first. */
 export function turnOnTrip(tripId: string): void {
+  // The trip being left counts as dealt with too, or the reminder would offer it straight back.
+  const left = useExpenseStore.getState().trips.find(t => t.status === 'on' && t.id !== tripId);
+  if (left) markStartAsked(left.id, true);
   markStartAsked(tripId, true);
   useExpenseStore.getState().setTripStatus(tripId, 'on');
 }
