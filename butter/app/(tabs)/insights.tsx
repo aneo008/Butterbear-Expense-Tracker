@@ -49,6 +49,7 @@ function monthsBack(n: number): string {
 }
 
 export default function InsightsScreen() {
+  const trips = useExpenseStore(s => s.trips);
   const categories = useExpenseStore(s => s.categories);
   const dataVersion = useExpenseStore(s => s.dataVersion);
   const income = useExpenseStore(s => s.income);
@@ -100,7 +101,7 @@ export default function InsightsScreen() {
     const totals = new Map(getMonthlyTotals(trendStart, currentMonth()).map(r => [r.month, r.total]));
     setTrend(monthRange(trendStart, currentMonth()).map(m => ({ month: m, total: totals.get(m) ?? 0 })));
 
-    // Year chips: earliest data year (expenses OR any income record) through
+    // Year chips: earliest data year (expenses, any income record or a trip) through
     // the current year, newest first.
     const incomeMonths = [
       ...salaryHistory.map(s => s.from_month),
@@ -108,7 +109,9 @@ export default function InsightsScreen() {
       ...incomeEvents.map(e => e.month),
       ...allocations.filter(a => a.kind === 'oneoff' && a.month).map(a => a.month as string),
     ];
-    const allMonths = earliest ? [earliest, ...incomeMonths] : incomeMonths;
+    // A trip counts in the year it started, which can be before any expense's own date.
+    const recordMonths = [...incomeMonths, ...trips.map(t => t.start_date.slice(0, 7))];
+    const allMonths = earliest ? [earliest, ...recordMonths] : recordMonths;
     const curYear = Number(currentMonth().slice(0, 4));
     const earliestYear = allMonths.length ? Math.min(...allMonths.map(m => Number(m.slice(0, 4)))) : curYear;
     const yearList: number[] = [];
@@ -134,7 +137,7 @@ export default function InsightsScreen() {
       setPrevYearSum(buildYear(selectedYear - 1));
       setPrevYearBreakdown(getYearBreakdown(selectedYear - 1));
     }
-  }, [selectedMonth, dataVersion, scope, selectedYear, income, allocations, salaryHistory, incomeEvents, incomeOverrides, allocationAmountHistory]);
+  }, [selectedMonth, dataVersion, scope, selectedYear, income, allocations, salaryHistory, incomeEvents, incomeOverrides, allocationAmountHistory, trips]);
 
   useFocusEffect(reload);
 

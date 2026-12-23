@@ -5,7 +5,7 @@ import { useExpenseStore } from '../store/useExpenseStore';
 import { Trip, getExpensesForTrip } from '../db/queries';
 import { formatDateRange, todayISO } from '../lib/date';
 import { dedupeColors } from '../lib/colors';
-import { HOME_CURRENCY, tripStats } from '../lib/tripMath';
+import { HOME_CURRENCY, rateAsText, tripStats } from '../lib/tripMath';
 import { confirmSwitch, turnOnTrip } from '../lib/tripActions';
 import { colors, fonts, radius, cardShadow, softShadow } from '../constants/theme';
 import CategoryDonut from './CategoryDonut';
@@ -112,7 +112,7 @@ export default function TripStats({ selectedTripId, onSelect }: Props) {
             <Text style={styles.sub}>
               {trip.rate === null
                 ? `No ${trip.currency} rate yet`
-                : `1 SGD = ${parseFloat(trip.rate.toPrecision(6))} ${trip.currency}`}
+                : `1 SGD = ${rateAsText(trip.rate, 'perSgd')} ${trip.currency}`}
             </Text>
           )}
 

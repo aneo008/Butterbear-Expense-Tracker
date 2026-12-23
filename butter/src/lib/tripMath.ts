@@ -28,10 +28,19 @@ export function recalcSgd(original: number, rate: number): number {
 
 /** Read a typed rate either way round, returning foreign units per 1 SGD (null if unusable). */
 export function parseRate(text: string, direction: 'perSgd' | 'perForeign'): number | null {
-  const n = Number(text.trim().replace(/,/g, ''));
+  let t = text.trim();
+  if (/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(t)) t = t.replace(/,/g, ''); // 16,500.5
+  else t = t.replace(/^(\d*),(\d+)$/, '$1.$2'); // 115,5 from a decimal-comma keyboard
+  const n = Number(t);
   if (!Number.isFinite(n) || n <= 0) return null;
   const rate = direction === 'perSgd' ? n : 1 / n;
   return Number.isFinite(rate) && rate > 0 ? rate : null;
+}
+
+/** A stored rate as text for the form, never in 1e-7 notation. */
+export function rateAsText(rate: number, direction: 'perSgd' | 'perForeign'): string {
+  return (direction === 'perSgd' ? rate : 1 / rate)
+    .toLocaleString('en-US', { maximumSignificantDigits: 6, useGrouping: false });
 }
 
 /** Currency a NEW entry starts in: bookings made ahead are usually paid in SGD. */
@@ -55,6 +64,23 @@ export function resolveEntry(typed: number, entryCurrency: string, trip: Trip | 
     original_amount: typed,
     original_currency: entryCurrency,
   };
+}
+
+/** What the calculator should show when a saved entry's trip is changed. A foreign amount
+ *  stays foreign only on a trip that can convert it; untouched amounts swap to the saved
+ *  SGD and back, and digits the user changed are kept. */
+export function moveEntry(
+  editing: Expense, next: Trip | null, currency: string, value: number
+): { currency: string; value: number } {
+  if (currency !== HOME_CURRENCY) {
+    if (next && next.currency === currency && next.rate !== null) return { currency, value };
+    return { currency: HOME_CURRENCY, value: value === editing.original_amount ? editing.amount : value };
+  }
+  if (next && next.id === editing.trip_id && next.rate !== null &&
+      editing.original_currency && editing.original_amount && value === editing.amount) {
+    return { currency: editing.original_currency, value: editing.original_amount };
+  }
+  return { currency, value };
 }
 
 // ---- where an expense counts ----

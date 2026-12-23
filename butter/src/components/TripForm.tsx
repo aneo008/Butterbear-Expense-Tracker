@@ -6,7 +6,7 @@ import { TripFields } from '../db/types';
 import { Alert } from '../lib/dialog';
 import * as Haptics from '../lib/haptics';
 import { todayISO } from '../lib/date';
-import { HOME_CURRENCY, parseRate, toSgd } from '../lib/tripMath';
+import { HOME_CURRENCY, parseRate, rateAsText, toSgd } from '../lib/tripMath';
 import { confirmSwitch, markStartAsked, turnOnTrip } from '../lib/tripActions';
 import { TRIP_CURRENCIES } from '../constants/tripCurrencies';
 import { colors, radius } from '../constants/theme';
@@ -22,7 +22,6 @@ type Props = {
 };
 
 type Direction = 'perSgd' | 'perForeign';
-const rateToText = (rate: number) => String(parseFloat(rate.toPrecision(6)));
 
 export default function TripForm({ editing, focusRate = false, onDone }: Props) {
   const addTrip = useExpenseStore(s => s.addTrip);
@@ -30,7 +29,7 @@ export default function TripForm({ editing, focusRate = false, onDone }: Props) 
   const deleteTrip = useExpenseStore(s => s.deleteTrip);
 
   const today = todayISO();
-  const savedRateText = editing?.rate != null && editing.currency !== HOME_CURRENCY ? rateToText(editing.rate) : '';
+  const savedRateText = editing?.rate != null && editing.currency !== HOME_CURRENCY ? rateAsText(editing.rate, 'perSgd') : '';
 
   const [name, setName] = useState(editing?.name ?? '');
   const [start, setStart] = useState(editing?.start_date ?? today);
@@ -40,6 +39,7 @@ export default function TripForm({ editing, focusRate = false, onDone }: Props) 
     editing !== null && !TRIP_CURRENCIES.some(c => c.code === editing.currency)
   );
   const [rateText, setRateText] = useState(savedRateText);
+  const [rateTouched, setRateTouched] = useState(false); // typed in, or cleared with the currency
   const [direction, setDirection] = useState<Direction>('perSgd');
   // null = follow the start date (on when the trip has begun) until the user picks.
   const [turnOnChoice, setTurnOnChoice] = useState<boolean | null>(null);
@@ -50,8 +50,7 @@ export default function TripForm({ editing, focusRate = false, onDone }: Props) 
   const turnOn = turnOnChoice ?? start <= today;
 
   // An untouched rate keeps its full precision rather than the rounded text.
-  const rateUntouched = editing !== null && currency === editing.currency &&
-    direction === 'perSgd' && rateText === savedRateText;
+  const rateUntouched = editing !== null && !rateTouched;
   const rateBlank = rateText.trim() === '';
   const rate = !isForeign ? 1 : rateUntouched ? editing.rate : parseRate(rateText, direction);
 
@@ -63,16 +62,22 @@ export default function TripForm({ editing, focusRate = false, onDone }: Props) 
   const canSave = focusRate ? rate !== null : nameOk && datesOk && currencyOk && rateOk;
 
   const flipDirection = () => {
-    // A saved rate is converted; digits just typed stay, since flipping is how a
-    // rate entered the wrong way round gets fixed.
-    if (rateUntouched && editing.rate) setRateText(rateToText(1 / editing.rate));
-    setDirection(d => (d === 'perSgd' ? 'perForeign' : 'perSgd'));
+    // A saved rate is shown the other way round; digits just typed stay, since
+    // flipping is how a rate entered the wrong way round gets fixed.
+    const next: Direction = direction === 'perSgd' ? 'perForeign' : 'perSgd';
+    if (rateUntouched && editing.rate !== null) setRateText(rateAsText(editing.rate, next));
+    setDirection(next);
+  };
+
+  const changeRate = (text: string) => {
+    setRateText(text);
+    setRateTouched(true);
   };
 
   const pickCurrency = (code: string) => {
     if (code === currency) return;
     setCurrency(code);
-    setRateText('');
+    changeRate('');
   };
 
   const finish = (id: string | null) => {
@@ -145,7 +150,7 @@ export default function TripForm({ editing, focusRate = false, onDone }: Props) 
           accessibilityLabel="Exchange rate"
           style={[styles.input, styles.rateInput]}
           value={rateText}
-          onChangeText={setRateText}
+          onChangeText={changeRate}
           placeholder="0.00"
           placeholderTextColor="#BCAF9C"
           keyboardType="decimal-pad"
@@ -241,7 +246,7 @@ export default function TripForm({ editing, focusRate = false, onDone }: Props) 
                     accessibilityLabel="Currency code"
                     style={[styles.input, styles.otherInput]}
                     value={currency}
-                    onChangeText={t => setCurrency(t.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3))}
+                    onChangeText={t => pickCurrency(t.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3))}
                     placeholder="3-letter code, e.g. SEK"
                     placeholderTextColor="#BCAF9C"
                     autoCapitalize="characters"

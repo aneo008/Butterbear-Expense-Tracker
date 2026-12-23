@@ -20,7 +20,7 @@ import { todayISO } from '../lib/date';
 import DateField from './DateField';
 import TripChip from './TripChip';
 import TripForm from './TripForm';
-import { HOME_CURRENCY, resolveEntry, startingCurrency, toSgd, tripOf } from '../lib/tripMath';
+import { HOME_CURRENCY, resolveEntry, moveEntry, startingCurrency, tripOf } from '../lib/tripMath';
 import { Op, round2, applyOp, fmt } from '../lib/calc';
 
 // One keypad button. Variants tint operators / the = key; `active` highlights the
@@ -210,13 +210,13 @@ export default function AddExpenseSheet() {
       setEntryCurrency(next ? startingCurrency(next, todayISO()) : HOME_CURRENCY);
       return;
     }
-    // Editing: a foreign amount only stays foreign on a trip that can convert it.
-    if (!isForeign || (next?.currency === entryCurrency && next.rate !== null)) return;
-    if (op === null && currentValue() === editingExpense.original_amount) {
-      setDisplay(String(editingExpense.amount));
-      setOverwrite(false);
+    const current = currentValue();
+    const moved = moveEntry(editingExpense, next, entryCurrency, current);
+    setEntryCurrency(moved.currency);
+    if (moved.value !== current) {
+      setDisplay(String(moved.value));
+      setAcc(null); setOp(null); setOverwrite(false);
     }
-    setEntryCurrency(HOME_CURRENCY);
   };
 
   const switchCurrency = () => {
@@ -404,7 +404,7 @@ export default function AddExpenseSheet() {
         </View>
         {isForeign && trip.rate !== null && (
           <Text selectable={false} style={styles.converted}>
-            ≈ SGD {toSgd(value, trip.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            ≈ SGD {money.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </Text>
         )}
       </View>

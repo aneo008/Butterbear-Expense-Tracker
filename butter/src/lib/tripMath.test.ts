@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Expense, Trip } from '../db/types';
 import {
   toSgd, parseRate, tripOf, ordinaryExpenses, yearExpenses, tripSpentForYear, tripsInMonth, tripsInYear,
-  breakdown, monthSections, tripStats, startingCurrency, resolveEntry, finishedEndDate, tripPrompt,
+  breakdown, monthSections, tripStats, startingCurrency, resolveEntry, finishedEndDate, tripPrompt, moveEntry, rateAsText,
 } from './tripMath';
 
 const japan: Trip = {
@@ -33,6 +33,18 @@ describe('conversion', () => {
     expect(parseRate('115', 'perSgd')).toBe(115);
     expect(parseRate('1.72', 'perForeign')).toBeCloseTo(0.5814, 4);
   });
+  it('reads a decimal comma as a decimal, not a thousands mark', () => {
+    expect(parseRate('115,5', 'perSgd')).toBe(115.5);
+    expect(parseRate('0,0087', 'perSgd')).toBe(0.0087);
+    expect(parseRate('1,150', 'perSgd')).toBe(1150);
+    expect(parseRate('16,500.5', 'perSgd')).toBe(16500.5);
+    expect(parseRate('1,2,3', 'perSgd')).toBeNull();
+  });
+  it('shows a saved rate either way round', () => {
+    expect(rateAsText(115, 'perSgd')).toBe('115');
+    expect(rateAsText(115, 'perForeign')).toBe('0.00869565');
+    expect(rateAsText(0.0000001, 'perSgd')).toBe('0.0000001');
+  });
   it('starts in SGD until a rate and the start date', () => {
     expect(startingCurrency(japan, '2026-12-27')).toBe('SGD');
     expect(startingCurrency(japan, '2026-12-28')).toBe('JPY');
@@ -55,6 +67,25 @@ describe('resolveEntry', () => {
   });
   it('re-converts when the entry moves to another trip', () => {
     expect(resolveEntry(1200, 'JPY', { ...japan, id: 'osaka', rate: 100 }, saved).amount).toBe(12);
+  });
+});
+
+describe('changing the trip on a saved entry', () => {
+  const ramen = exp('r', 10.43, '2026-12-29', { trip_id: 'japan', original_amount: 1200, original_currency: 'JPY' });
+  const usa: Trip = { ...japan, id: 'usa', currency: 'USD', rate: 0.74 };
+  it('shows the saved SGD when an untouched foreign entry leaves its trip', () => {
+    expect(moveEntry(ramen, null, 'JPY', 1200)).toEqual({ currency: 'SGD', value: 10.43 });
+    expect(moveEntry(ramen, usa, 'JPY', 1200)).toEqual({ currency: 'SGD', value: 10.43 });
+  });
+  it('gives the foreign amount back when its trip is picked again', () => {
+    expect(moveEntry(ramen, japan, 'SGD', 10.43)).toEqual({ currency: 'JPY', value: 1200 });
+  });
+  it('keeps digits that were changed', () => {
+    expect(moveEntry(ramen, null, 'JPY', 1500)).toEqual({ currency: 'SGD', value: 1500 });
+    expect(moveEntry(ramen, japan, 'SGD', 12)).toEqual({ currency: 'SGD', value: 12 });
+  });
+  it('leaves an SGD entry in SGD', () => {
+    expect(moveEntry(exp('o', 50, '2026-05-01'), japan, 'SGD', 50)).toEqual({ currency: 'SGD', value: 50 });
   });
 });
 
