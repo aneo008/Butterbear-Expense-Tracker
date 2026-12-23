@@ -14,13 +14,14 @@ import {
 import { SvgXml } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { useExpenseStore } from '../src/store/useExpenseStore';
-import { STORE_ITEMS, ITEMS_BY_ID, Slot, EquippedMap, StoreItem, TIER_META, itemThumbSvg } from '../src/constants/storeItems';
-import { applyEquip } from '../src/lib/equip';
+import { STORE_ITEMS, Slot, EquippedMap, StoreItem, TIER_META, itemThumbSvg } from '../src/constants/storeItems';
+import { applyEquip, slotTag, takenOffBy } from '../src/lib/equip';
 import { wearBoughtItem } from '../src/lib/reveal';
 import PurchaseRevealSheet from '../src/components/PurchaseRevealSheet';
 import Mascot, { MascotHandle } from '../src/components/Mascot';
 import MarqueeText from '../src/components/MarqueeText';
 import ConfirmItemSheet from '../src/components/ConfirmItemSheet';
+import SwapConfirmSheet from '../src/components/SwapConfirmSheet';
 import { moodFromState } from '../src/lib/mascotMood';
 import { colors, radius, fonts, cardShadow, softShadow } from '../src/constants/theme';
 import * as Haptics from '../src/lib/haptics';
@@ -40,10 +41,6 @@ const SLOT_FILTERS: Array<{ label: string; value: SlotFilter }> = [
   { label: 'Bottoms', value: 'bottom' },
   { label: 'Held', value: 'held' },
 ];
-
-const SLOT_LABELS: Record<Slot, string> = {
-  head: 'Head', face: 'Face', neck: 'Neck', body: 'Body', bottom: 'Bottoms', held: 'Held',
-};
 
 // Podium shadow — two stacked ellipses
 const PODIUM_SVG = `<svg viewBox="0 0 120 18" xmlns="http://www.w3.org/2000/svg">
@@ -76,6 +73,9 @@ export default function ClosetScreen() {
 
   // Pending buy/sell awaiting confirmation (null = no dialog).
   const [confirm, setConfirm] = useState<{ item: StoreItem; action: 'buy' | 'sell' } | null>(null);
+  // A swap that would take off something in another slot, awaiting confirmation.
+  // 'fit' = Fit/Try in the panel; 'wear' = "Wear it" on a new purchase.
+  const [swap, setSwap] = useState<{ item: StoreItem; takesOff: StoreItem; via: 'fit' | 'wear' } | null>(null);
   // Item just bought → "It's yours!" pop-up (null = hidden).
   const [bought, setBought] = useState<StoreItem | null>(null);
 
@@ -157,8 +157,16 @@ export default function ClosetScreen() {
   }
 
   // ── Fitting mutations (local — no DB write) ──────────────────────────────────
-  function fitItem(itemId: string, slot: Slot) {
-    setFittingEquipped(prev => applyEquip(prev, ITEMS_BY_ID[itemId] ?? { id: itemId, slot }));
+  function fitItem(item: StoreItem) {
+    const takesOff = takenOffBy(fittingEquipped, item);
+    if (takesOff) setSwap({ item, takesOff, via: 'fit' });
+    else setFittingEquipped(prev => applyEquip(prev, item));
+  }
+  function runSwap() {
+    if (!swap) return;
+    if (swap.via === 'fit') setFittingEquipped(prev => applyEquip(prev, swap.item));
+    else wear(swap.item);
+    setSwap(null);
   }
   function removeFit(slot: Slot) {
     setFittingEquipped(prev => { const n = { ...prev }; delete n[slot]; return n; });
@@ -185,11 +193,18 @@ export default function ClosetScreen() {
 
   // "Wear it" from the purchase pop-up: save just the bought item onto Butter
   // (items only being tried on stay unsaved) and show it in the fitting preview.
-  function wearBought() {
-    if (!bought) return;
-    const r = wearBoughtItem(equippedItems, fittingEquipped, bought);
+  function wear(item: StoreItem) {
+    const r = wearBoughtItem(equippedItems, fittingEquipped, item);
     equipLook(r.save);
     setFittingEquipped(r.fitting);
+  }
+  function wearBought() {
+    if (!bought) return;
+    // Already trying it on = the swap was agreed then; don't ask twice.
+    const trying = fittingEquipped[bought.slot] === bought.id;
+    const takesOff = trying ? null : takenOffBy(equippedItems, bought) ?? takenOffBy(fittingEquipped, bought);
+    if (takesOff) setSwap({ item: bought, takesOff, via: 'wear' });
+    else wear(bought);
     setBought(null);
   }
 
@@ -227,7 +242,7 @@ export default function ClosetScreen() {
               <Text style={[styles.tierBadgeText, { color: tierMeta.badgeText }]}>{tierMeta.label}</Text>
             </View>
             <View style={styles.slotTag}>
-              <Text style={styles.slotTagText}>{SLOT_LABELS[item.slot]}</Text>
+              <Text style={styles.slotTagText}>{slotTag(item)}</Text>
             </View>
           </View>
           {fitted && (
@@ -249,7 +264,7 @@ export default function ClosetScreen() {
           {owned ? (
             <>
               <Pressable
-                onPress={() => fitted ? removeFit(item.slot) : fitItem(item.id, item.slot)}
+                onPress={() => fitted ? removeFit(item.slot) : fitItem(item)}
                 style={[styles.actionBtn, fitted ? styles.btnRemove : styles.btnFit]}
               >
                 <Text style={[styles.actionBtnText, fitted && styles.textMuted]}>
@@ -282,7 +297,7 @@ export default function ClosetScreen() {
           ) : (
             <>
               <Pressable
-                onPress={() => fitItem(item.id, item.slot)}
+                onPress={() => fitItem(item)}
                 style={[styles.actionBtn, styles.btnTry]}
               >
                 <Text style={styles.actionBtnText}>Try</Text>
@@ -493,6 +508,9 @@ export default function ClosetScreen() {
 
         </View>
       </View>
+
+      {/* Dress/overalls ↔ skirt swap warning */}
+      <SwapConfirmSheet swap={swap} onConfirm={runSwap} onCancel={() => setSwap(null)} />
 
       {/* Buy / sell confirmation */}
       <ConfirmItemSheet

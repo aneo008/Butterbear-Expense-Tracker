@@ -12,9 +12,17 @@ Everything that has shipped, **newest first**. What is planned next lives in
 
 ---
 
-## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0`–`v1.9.3` shipped; brokers and learn stages to come)*
+## Phase 9 — Invest · `v1.9` *(◑ `v1.9.0`–`v1.9.4` shipped; brokers and learn stages to come)*
 Learn investing with pretend money earned by logging. Shipped in stages so each one is useful
 alone. Design: `docs/superpowers/specs/2026-12-20-v1.9-invest-design.md`.
+
+### `v1.9.4` — A heads-up before outfit swaps *(2026-12-23)*
+- 🔧 **Swap warning in the wardrobe.** A dress or overalls can't be worn with a skirt, and putting
+  one on used to take the other off without a word. Fit, Try and "Wear it" now ask first ("this
+  will take off your Mini Skirt. Continue?"), in both directions. The apron still goes with a
+  skirt. The check (`takenOffBy` in `src/lib/equip.ts`) is derived from the equip rule itself.
+- 🔧 One-piece items are tagged **Body + Bottom** instead of Body.
+- 🔧 Invest's later stages move up one number: Brokers & trading `v1.9.5`, Learn & FX `v1.9.6`.
 
 ### `v1.9.3` — Real prices, pretend money *(2026-12-22)*
 - ✨ **Watchlist on Invest.** The 14 default tickers (5 ETFs; Tech, Chips, Healthcare,

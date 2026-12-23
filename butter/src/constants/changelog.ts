@@ -17,6 +17,15 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.9.4',
+    pass: 'Phase 9',
+    title: 'A heads-up before outfit swaps',
+    date: '2026-12-23',
+    items: [
+      { tag: 'change', text: "The Frilled Dress and Denim Overalls can't be worn with a skirt. Butter now asks before taking one off for the other, and those two are tagged Body + Bottom." },
+    ],
+  },
+  {
     version: '1.9.3',
     pass: 'Phase 9',
     title: 'Real prices, pretend money',

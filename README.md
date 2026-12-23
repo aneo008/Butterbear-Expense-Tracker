@@ -12,7 +12,7 @@ phone's home screen.
 
 ## Status
 
-**`v1.9.3`** (released 2026-12-22). Butter is **web-first**: the web build is the product, and
+**`v1.9.4`** (released 2026-12-23). Butter is **web-first**: the web build is the product, and
 the native iOS/Android build is parked and has never been run on a device. See
 [`docs/ROADMAP.md`](docs/ROADMAP.md) for what's next and
 [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for everything shipped.
