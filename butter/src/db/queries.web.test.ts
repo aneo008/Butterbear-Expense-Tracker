@@ -7,6 +7,7 @@ import {
   updateExpense, getAllExpenses, getTrips, addTrip, updateTrip, setTripStatus, deleteTrip, foreignEntryCount,
   mergeData, replaceAllData, getMonthlyTotals, getMonthBreakdown, getExpensesByCategoryForMonth, getYearBreakdown,
   getTopExpense, getTodayTotal, getTripsInMonth, getTripsInYear, getTripSpentForYear,
+  getExpensesForTrip,
 } from './queries.web';
 import { emptyInvestState } from '../lib/investMath';
 import { fullSnapshot } from '../test/fixtures';
@@ -437,6 +438,12 @@ describe('totals with trips', () => {
 
   it('the biggest expense leaves trips out', () => {
     expect(getTopExpense('2026-01-01', '2026-12-31')?.id).toBe('dinner');
+  });
+
+  it("lists a trip's own expenses, newest first", () => {
+    insertExpense({ id: 'cab', amount: 5, category_id: 'transport', note: null, spent_at: '2027-01-04', trip_id: 'japan' });
+    expect(ids(getExpensesForTrip('japan'))).toEqual(['cab', 'ramen', 'flight']);
+    expect(ids(getExpensesForTrip('japan', 'food'))).toEqual(['ramen', 'flight']);
   });
 
   it('today still includes trip spending', () => {

@@ -12,8 +12,8 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { backOrHome } from '../../src/lib/nav';
 import * as Haptics from '../../src/lib/haptics';
 import { useExpenseStore } from '../../src/store/useExpenseStore';
-import { Expense, getExpensesByCategoryForMonth } from '../../src/db/queries';
-import { formatDateLabel, formatMonthLong } from '../../src/lib/date';
+import { Expense, getExpensesByCategoryForMonth, getExpensesForTrip } from '../../src/db/queries';
+import { currentMonth, formatDateLabel, formatMonthLong } from '../../src/lib/date';
 
 function formatCurrency(amount: number): string {
   return amount.toFixed(2);
@@ -23,9 +23,12 @@ const FALLBACK_CAT = { name: 'Category', icon: '📦', color: '#9C8772' };
 
 export default function CategoryDetailScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ categoryId: string; month: string }>();
+  const params = useLocalSearchParams<{ categoryId: string; month?: string; trip?: string }>();
   const categoryId = Array.isArray(params.categoryId) ? params.categoryId[0] : params.categoryId;
-  const month = Array.isArray(params.month) ? params.month[0] : params.month;
+  const month = Array.isArray(params.month) ? params.month[0] : params.month ?? currentMonth();
+  // v1.9.4: opened from a trip, this lists the trip's entries instead of a month's.
+  const tripId = Array.isArray(params.trip) ? params.trip[0] : params.trip;
+  const trip = useExpenseStore(s => s.trips.find(t => t.id === tripId));
 
   const categories = useExpenseStore(s => s.categories);
   const dataVersion = useExpenseStore(s => s.dataVersion);
@@ -36,8 +39,8 @@ export default function CategoryDetailScreen() {
   // Re-query whenever data mutates (edits/deletes happen via the global modal,
   // which fires no navigation focus event on this screen).
   const expenses = useMemo(
-    () => getExpensesByCategoryForMonth(categoryId, month),
-    [categoryId, month, dataVersion]
+    () => (tripId ? getExpensesForTrip(tripId, categoryId) : getExpensesByCategoryForMonth(categoryId, month)),
+    [categoryId, month, tripId, dataVersion]
   );
 
   const total = expenses.reduce((s, e) => s + e.amount, 0);
@@ -68,7 +71,7 @@ export default function CategoryDetailScreen() {
 
       {/* Summary */}
       <View style={styles.summaryCard}>
-        <Text style={styles.summaryMonth}>{formatMonthLong(month)}</Text>
+        <Text style={styles.summaryMonth}>{tripId ? `✈️ ${trip?.name ?? 'Trip'}` : formatMonthLong(month)}</Text>
         <Text style={styles.summaryTotal}>SGD {formatCurrency(total)}</Text>
         <Text style={styles.summaryCount}>
           {expenses.length} {expenses.length === 1 ? 'entry' : 'entries'}
@@ -77,7 +80,7 @@ export default function CategoryDetailScreen() {
 
       {expenses.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyText}>Nothing in {cat.name} this month.</Text>
+          <Text style={styles.emptyText}>Nothing in {cat.name} {tripId ? 'on this trip' : 'this month'}.</Text>
         </View>
       ) : (
         <FlatList

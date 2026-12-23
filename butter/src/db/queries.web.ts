@@ -415,6 +415,11 @@ export function getTripSpentForYear(year: number): number {
   return tripSpentForYear(getAllExpenses(), getTrips(), year);
 }
 
+/** A trip's expenses, newest first (optionally one category). */
+export function getExpensesForTrip(tripId: string, categoryId?: string): Expense[] {
+  return getAllExpenses().filter(e => e.trip_id === tripId && (!categoryId || e.category_id === categoryId));
+}
+
 /** Only one trip is on at a time: turning one on puts the other back to planned. */
 function demoteOthers(id: string): void {
   for (const t of db.trips) if (t.id !== id && t.status === 'on') t.status = 'planned';

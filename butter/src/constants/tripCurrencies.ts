@@ -1,0 +1,22 @@
+// v1.9.4: currencies offered for a trip. "Other" in the form takes any 3-letter code.
+export const TRIP_CURRENCIES: { code: string; name: string }[] = [
+  { code: 'SGD', name: 'Singapore dollar' },
+  { code: 'JPY', name: 'Japanese yen' },
+  { code: 'KRW', name: 'South Korean won' },
+  { code: 'TWD', name: 'Taiwan dollar' },
+  { code: 'HKD', name: 'Hong Kong dollar' },
+  { code: 'CNY', name: 'Chinese yuan' },
+  { code: 'THB', name: 'Thai baht' },
+  { code: 'MYR', name: 'Malaysian ringgit' },
+  { code: 'IDR', name: 'Indonesian rupiah' },
+  { code: 'VND', name: 'Vietnamese dong' },
+  { code: 'PHP', name: 'Philippine peso' },
+  { code: 'INR', name: 'Indian rupee' },
+  { code: 'AUD', name: 'Australian dollar' },
+  { code: 'NZD', name: 'New Zealand dollar' },
+  { code: 'USD', name: 'US dollar' },
+  { code: 'CAD', name: 'Canadian dollar' },
+  { code: 'GBP', name: 'British pound' },
+  { code: 'EUR', name: 'Euro' },
+  { code: 'CHF', name: 'Swiss franc' },
+];

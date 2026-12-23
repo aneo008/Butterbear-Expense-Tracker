@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,7 @@ import {
   SafeAreaView,
   TouchableOpacity,
 } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useExpenseStore } from '../../src/store/useExpenseStore';
 import {
   getEarliestExpenseMonth,
@@ -25,6 +25,7 @@ import {
 import TrendBars, { TrendPoint } from '../../src/components/TrendBars';
 import { currentMonth, monthRange, formatMonthShort, formatMonthLong, formatDateRange } from '../../src/lib/date';
 import { dedupeColors } from '../../src/lib/colors';
+import TripStats from '../../src/components/TripStats';
 import CategoryDonut, { DonutSegment } from '../../src/components/CategoryDonut';
 import { budgetSummary } from '../../src/lib/allocationMath';
 import { incomeForMonth, baseIncomeForMonth } from '../../src/lib/incomeMath';
@@ -77,6 +78,14 @@ export default function InsightsScreen() {
   const [yearTrips, setYearTrips] = useState<{ trip: Trip; total: number }[]>([]);
   const [prevYearSum, setPrevYearSum] = useState<YearSummary | null>(null);
   const [prevYearBreakdown, setPrevYearBreakdown] = useState<CategoryBreakdownRow[]>([]);
+
+  // v1.9.4: Home's trip label opens Stats on that trip. `at` makes a repeat tap count.
+  const params = useLocalSearchParams<{ trip?: string; at?: string }>();
+  useEffect(() => {
+    if (!params.trip) return;
+    setSelectedTripId(params.trip);
+    setScope('trip');
+  }, [params.trip, params.at]);
 
   // Reload month list + breakdown on focus, when the selected month/year/scope
   // changes, and when data mutates (so edits made via the modal sheet show up).
@@ -239,8 +248,19 @@ export default function InsightsScreen() {
         >
           <Text selectable={false} style={[styles.scopeBtnText, scope === 'year' && styles.scopeBtnTextActive]}>Year</Text>
         </TouchableOpacity>
+        <TouchableOpacity
+          accessibilityLabel="scope-trip"
+          onPress={() => setScope('trip')}
+          style={[styles.scopeBtn, scope === 'trip' && styles.scopeBtnActive]}
+        >
+          <Text selectable={false} style={[styles.scopeBtnText, scope === 'trip' && styles.scopeBtnTextActive]}>Trip</Text>
+        </TouchableOpacity>
       </View>
 
+      {scope === 'trip' ? (
+        <TripStats selectedTripId={selectedTripId} onSelect={setSelectedTripId} />
+      ) : (
+      <>
       {/* Month or Year strip */}
       <View style={styles.stripWrap}>
         <ScrollView
@@ -648,6 +668,8 @@ export default function InsightsScreen() {
         </>
         )}
       </ScrollView>
+      </>
+      )}
     </SafeAreaView>
   );
 }
@@ -838,7 +860,7 @@ const styles = StyleSheet.create({
   },
   tripLine: {
     marginHorizontal: 20,
-    marginBottom: 12,
+    marginTop: 12,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: radius.md,
