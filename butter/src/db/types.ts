@@ -10,6 +10,28 @@ export type Expense = {
   note: string | null;
   spent_at: string;
   created_at: string;
+  // v1.9.4 trips. `amount` above is ALWAYS SGD; when the entry was typed in the
+  // trip's currency, what was typed lives in the two original_* fields.
+  trip_id?: string | null;
+  original_amount?: number | null;
+  original_currency?: string | null;
+};
+
+/** Everything the add/edit sheet decides about an expense. */
+export type ExpenseInput = Omit<Expense, 'id' | 'created_at'>;
+
+// v1.9.4: a trip. At most one is 'on' at a time. `rate` is foreign units per 1 SGD
+// (1 for an SGD trip; null = the user hasn't added it yet).
+export type TripStatus = 'planned' | 'on' | 'finished';
+export type Trip = {
+  id: string;
+  name: string;
+  start_date: string; // YYYY-MM-DD — also decides which year the whole trip counts in
+  end_date: string | null;
+  currency: string;
+  rate: number | null;
+  status: TripStatus;
+  created_at: string;
 };
 
 export type GameState = {
