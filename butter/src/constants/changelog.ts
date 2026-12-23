@@ -19,11 +19,13 @@ export const RELEASES: Release[] = [
   {
     version: '1.9.4',
     pass: 'Phase 9',
-    title: 'Trips',
+    title: 'Trips, and a heads-up before outfit swaps',
+    date: '2026-12-23',
     items: [
-      { tag: 'new', text: 'Going somewhere? Make a trip in Stats → Trip, or from the ✈️ chip when you add an expense. While it’s on, everything you log goes to it. Tap the chip to leave one expense out.' },
+      { tag: 'new', text: 'Going somewhere? Make a trip in Insights → Trip, or from the ✈️ chip when you add an expense. While it’s on, everything you log goes to it. Tap the chip to leave one expense out.' },
       { tag: 'new', text: 'Type amounts in the trip’s currency and see the SGD as you type, using the exchange rate you set.' },
-      { tag: 'new', text: 'See what the whole trip cost in Stats → Trip. Your months leave trips out, and your year includes them.' },
+      { tag: 'new', text: 'See what the whole trip cost in Insights → Trip. Your months leave trips out, and your year includes them.' },
+      { tag: 'change', text: "The Frilled Dress and Denim Overalls can't be worn with a skirt. Butter now asks before taking one off for the other, and those two are tagged Body + Bottom." },
     ],
   },
   {

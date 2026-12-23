@@ -12,7 +12,7 @@ phone's home screen.
 
 ## Status
 
-**`v1.9.3`** (released 2026-12-22). Butter is **web-first**: the web build is the product, and
+**`v1.9.4`** (released 2026-12-23). Butter is **web-first**: the web build is the product, and
 the native iOS/Android build is parked and has never been run on a device. See
 [`docs/ROADMAP.md`](docs/ROADMAP.md) for what's next and
 [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for everything shipped.
@@ -25,7 +25,7 @@ What it does today:
   transactions grouped by month.
 - **Insights** — month and year views: category donut, 12-month spending trend, a budget card
   (income · set aside · spendable · remaining), yearly highlights and year-on-year comparison.
-- **Trips** *(`v1.9.4`, built, not released yet)* — log to a trip with one switch, in its own
+- **Trips** — log to a trip with one switch, in its own
   currency, and see each trip on its own. Months leave trips out; the year includes them.
 - **Money** — per-month income (salary history, bonuses, single-month overrides), recurring
   payments in groups with due dates, one-off and percentage set-asides, a due-date calendar and
