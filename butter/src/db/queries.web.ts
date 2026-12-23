@@ -25,7 +25,9 @@ import {
   TripFields,
   TripStatus,
 } from './types';
-import { finishedEndDate, recalcSgd } from '../lib/tripMath';
+import {
+  finishedEndDate, recalcSgd, ordinaryExpenses, yearExpenses, breakdown, tripsInMonth, tripsInYear, tripSpentForYear,
+} from '../lib/tripMath';
 import {
   InvestState, ConvertResult, parseInvestState, convertCoinsIn, returnCoinsOut, LESSON_REWARD,
 } from '../lib/investMath';
@@ -356,9 +358,10 @@ export function getEarliestExpenseMonth(): string | null {
   return min.slice(0, 7);
 }
 
+/** Month views leave trips out (v1.9.4); see getTripsInMonth. */
 export function getExpensesByCategoryForMonth(categoryId: string, month: string): Expense[] {
   return clone(
-    db.expenses
+    ordinaryExpenses(db.expenses, db.trips)
       .filter(e => e.category_id === categoryId && e.spent_at.slice(0, 7) === month)
       .sort(byNewest)
   );
@@ -366,7 +369,7 @@ export function getExpensesByCategoryForMonth(categoryId: string, month: string)
 
 export function getMonthlyTotals(start: string, end: string): { month: string; total: number }[] {
   const totals = new Map<string, number>();
-  for (const e of db.expenses) {
+  for (const e of ordinaryExpenses(db.expenses, db.trips)) {
     const m = e.spent_at.slice(0, 7);
     if (m < start || m > end) continue;
     totals.set(m, (totals.get(m) ?? 0) + e.amount);
@@ -375,39 +378,18 @@ export function getMonthlyTotals(start: string, end: string): { month: string; t
 }
 
 export function getMonthBreakdown(month: string): CategoryBreakdownRow[] {
-  const totals = new Map<string, { total: number; count: number }>();
-  for (const e of db.expenses) {
-    if (e.spent_at.slice(0, 7) !== month) continue;
-    const cur = totals.get(e.category_id) ?? { total: 0, count: 0 };
-    cur.total += e.amount;
-    cur.count += 1;
-    totals.set(e.category_id, cur);
-  }
-  return Array.from(totals.entries())
-    .map(([category_id, v]) => ({ category_id, total: v.total, count: v.count }))
-    .sort((a, b) => b.total - a.total);
+  return breakdown(ordinaryExpenses(db.expenses, db.trips).filter(e => e.spent_at.slice(0, 7) === month));
 }
 
-/** v1.6.2: spending grouped by category for a whole YYYY year, biggest first. */
+/** v1.6.2: a whole year by category, biggest first. Counts each trip in the year it started. */
 export function getYearBreakdown(year: number): CategoryBreakdownRow[] {
-  const yearStr = String(year);
-  const totals = new Map<string, { total: number; count: number }>();
-  for (const e of db.expenses) {
-    if (e.spent_at.slice(0, 4) !== yearStr) continue;
-    const cur = totals.get(e.category_id) ?? { total: 0, count: 0 };
-    cur.total += e.amount;
-    cur.count += 1;
-    totals.set(e.category_id, cur);
-  }
-  return Array.from(totals.entries())
-    .map(([category_id, v]) => ({ category_id, total: v.total, count: v.count }))
-    .sort((a, b) => b.total - a.total);
+  return breakdown(yearExpenses(db.expenses, db.trips, year));
 }
 
-/** v1.6.2: the single biggest expense within [start, end] (YYYY-MM-DD, inclusive), or null. */
+/** v1.6.2: the single biggest everyday expense (trips left out) within [start, end], or null. */
 export function getTopExpense(start: string, end: string): Expense | null {
   let top: Expense | null = null;
-  for (const e of db.expenses) {
+  for (const e of ordinaryExpenses(db.expenses, db.trips)) {
     if (e.spent_at < start || e.spent_at > end) continue;
     if (!top || e.amount > top.amount || (e.amount === top.amount && e.spent_at > top.spent_at)) {
       top = e;
@@ -420,6 +402,17 @@ export function getTopExpense(start: string, end: string): Expense | null {
 
 export function getTrips(): Trip[] {
   return clone([...db.trips].sort((a, b) => b.start_date.localeCompare(a.start_date)));
+}
+
+// What the months left out, and what the year put back (rules in lib/tripMath).
+export function getTripsInMonth(month: string): { trip: Trip; total: number }[] {
+  return tripsInMonth(getAllExpenses(), getTrips(), month);
+}
+export function getTripsInYear(year: number): { trip: Trip; total: number }[] {
+  return tripsInYear(getAllExpenses(), getTrips(), year);
+}
+export function getTripSpentForYear(year: number): number {
+  return tripSpentForYear(getAllExpenses(), getTrips(), year);
 }
 
 /** Only one trip is on at a time: turning one on puts the other back to planned. */

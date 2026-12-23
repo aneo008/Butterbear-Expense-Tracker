@@ -5,11 +5,13 @@ import {
   getStorageStatus, getUnreadableRaw, startFresh, restoreFromUnreadable, getSnapshot,
   getInvestState, investCoinsIn, investCoinsOut, finishLessonDeck, markInvestSeen,
   updateExpense, getAllExpenses, getTrips, addTrip, updateTrip, setTripStatus, deleteTrip, foreignEntryCount,
-  mergeData, replaceAllData,
+  mergeData, replaceAllData, getMonthlyTotals, getMonthBreakdown, getExpensesByCategoryForMonth, getYearBreakdown,
+  getTopExpense, getTodayTotal, getTripsInMonth, getTripsInYear, getTripSpentForYear,
 } from './queries.web';
 import { emptyInvestState } from '../lib/investMath';
 import { fullSnapshot } from '../test/fixtures';
 import { Trip } from './types';
+import { yearSummary } from '../lib/yearMath';
 import { todayISO } from '../lib/date';
 
 const KEY = 'butter.db.v1';
@@ -397,5 +399,59 @@ describe('trips', () => {
     store.map.set(KEY, JSON.stringify({ ...stored(), trips: 5 }));
     initWebStore();
     expect(getStorageStatus()).toBe('unreadable');
+  });
+});
+
+describe('totals with trips', () => {
+  const japan: Trip = {
+    id: 'japan', name: 'Japan', start_date: '2026-12-28', end_date: '2027-01-05', currency: 'JPY', rate: 115,
+    status: 'finished', created_at: 'x',
+  };
+  const add = (id: string, amount: number, spent_at: string, trip_id: string | null = null) =>
+    insertExpense({ id, amount, category_id: 'food', note: null, spent_at, trip_id });
+  const ids = (rows: { id: string }[]) => rows.map(e => e.id);
+
+  beforeEach(() => {
+    addTrip(japan);
+    add('kopi', 10, '2026-12-05');
+    add('dinner', 80, '2026-12-06');
+    add('flight', 900, '2026-12-07', 'japan');
+    add('ramen', 300, '2027-01-03', 'japan');
+    add('lunch', 20, '2027-01-20');
+  });
+
+  it('months leave trips out', () => {
+    expect(getMonthlyTotals('2026-12', '2027-01').sort((a, b) => a.month.localeCompare(b.month)))
+      .toEqual([{ month: '2026-12', total: 90 }, { month: '2027-01', total: 20 }]);
+    expect(getMonthBreakdown('2026-12')).toEqual([{ category_id: 'food', total: 90, count: 2 }]);
+    expect(ids(getExpensesByCategoryForMonth('food', '2026-12'))).toEqual(['dinner', 'kopi']);
+    expect(getTripsInMonth('2026-12')).toEqual([{ trip: japan, total: 900 }]);
+  });
+
+  it('the year keeps trip food in Food, in the year the trip started', () => {
+    expect(getYearBreakdown(2026)).toEqual([{ category_id: 'food', total: 1290, count: 4 }]);
+    expect(getYearBreakdown(2027)).toEqual([{ category_id: 'food', total: 20, count: 1 }]);
+    expect(getTripsInYear(2026)).toEqual([{ trip: japan, total: 1200 }]);
+    expect(getTripSpentForYear(2027)).toBe(0);
+  });
+
+  it('the biggest expense leaves trips out', () => {
+    expect(getTopExpense('2026-01-01', '2026-12-31')?.id).toBe('dinner');
+  });
+
+  it('today still includes trip spending', () => {
+    add('now', 5, todayISO());
+    add('now-trip', 7, todayISO(), 'japan');
+    expect(getTodayTotal()).toBe(12);
+  });
+
+  it('the year card and the year chart agree', () => {
+    for (const year of [2026, 2027]) {
+      const card = yearSummary(year, '2028-01', {
+        base: 1000, salaryHistory: [], overrides: [], events: [], allocations: [], allocationAmountHistory: [],
+        monthlyTotals: getMonthlyTotals(`${year}-01`, `${year}-12`), tripSpent: getTripSpentForYear(year),
+      });
+      expect(card.spent).toBe(getYearBreakdown(year).reduce((s, r) => s + r.total, 0));
+    }
   });
 });

@@ -75,6 +75,14 @@ export function formatMonthLong(month: string): string {
   return new Date(y, m - 1, 1).toLocaleDateString('en-SG', { month: 'long', year: 'numeric' });
 }
 
+/** "28 Dec – 5 Jan", or "From 28 Dec" with no end. `withYear` adds the years. */
+export function formatDateRange(start: string, end: string | null, withYear = false): string {
+  const day = (iso: string) => isoToDate(iso).toLocaleDateString('en-SG', {
+    day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}),
+  });
+  return end === null ? `From ${day(start)}` : `${day(start)} – ${day(end)}`;
+}
+
 /** Weekday abbreviation for a YYYY-MM-DD string, e.g. "Sun". */
 export function weekday(iso: string): string {
   return isoToDate(iso).toLocaleDateString('en-SG', { weekday: 'short' });

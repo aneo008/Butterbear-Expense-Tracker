@@ -26,7 +26,8 @@ export type YearSummary = {
   elapsedMonths: number; // 1-12
   income: number;
   setAside: number;
-  spent: number;
+  spent: number; // months + trips
+  tripSpent: number;
   spendable: number;
   remaining: number;
   savingsRate: number; // remaining / income; 0 when income is 0
@@ -45,7 +46,8 @@ export type YearSummaryInput = {
   events: IncomeEvent[];
   allocations: Allocation[];
   allocationAmountHistory: AllocationAmountHistoryRow[]; // v1.6.5: effective-dated amounts/percents
-  monthlyTotals: { month: string; total: number }[]; // spend per month (any range covering this year)
+  monthlyTotals: { month: string; total: number }[]; // everyday spend per month (any range covering this year)
+  tripSpent?: number; // v1.9.4: all spending on trips that STARTED this year; not part of any month
 };
 
 export function yearSummary(year: number, todayMonth: string, input: YearSummaryInput): YearSummary {
@@ -54,7 +56,8 @@ export function yearSummary(year: number, todayMonth: string, input: YearSummary
   const spentByMonth = new Map(input.monthlyTotals.map(r => [r.month, r.total]));
 
   const months: YearMonthPoint[] = [];
-  let income = 0, setAside = 0, spent = 0;
+  const tripSpent = input.tripSpent ?? 0;
+  let income = 0, setAside = 0, spent = tripSpent;
   let recurring = 0, yearlyDue = 0, commitOneoffs = 0;
 
   for (let m = 1; m <= elapsedMonths; m++) {
@@ -100,6 +103,7 @@ export function yearSummary(year: number, todayMonth: string, input: YearSummary
     income,
     setAside,
     spent,
+    tripSpent,
     spendable,
     remaining,
     savingsRate: income > 0 ? remaining / income : 0,

@@ -23,7 +23,9 @@ import {
   TripFields,
   TripStatus,
 } from './types';
-import { finishedEndDate, recalcSgd } from '../lib/tripMath';
+import {
+  finishedEndDate, recalcSgd, ordinaryExpenses, yearExpenses, breakdown, tripsInMonth, tripsInYear, tripSpentForYear,
+} from '../lib/tripMath';
 import {
   InvestState, ConvertResult, parseInvestState, convertCoinsIn, returnCoinsOut, LESSON_REWARD,
 } from '../lib/investMath';
@@ -96,72 +98,60 @@ export function getEarliestExpenseMonth(): string | null {
   return row?.min ? row.min.slice(0, 7) : null;
 }
 
-/** All expenses in a category for a given YYYY-MM, newest first. */
+/** All expenses in a category for a given YYYY-MM, newest first. Month views leave
+ *  trips out (v1.9.4); see getTripsInMonth. */
 export function getExpensesByCategoryForMonth(categoryId: string, month: string): Expense[] {
-  const db = getDb();
-  return db.getAllSync<Expense>(
-    `SELECT * FROM expenses
-     WHERE category_id = ? AND substr(spent_at, 1, 7) = ?
-     ORDER BY spent_at DESC, created_at DESC`,
-    [categoryId, month]
-  );
+  return ordinaryExpenses(getAllExpenses(), getTrips())
+    .filter(e => e.category_id === categoryId && e.spent_at.slice(0, 7) === month);
 }
 
-/** Total spend per YYYY-MM within [start, end] inclusive. Months with no
- *  expenses are absent — callers fill gaps (TrendBars wants a continuous axis). */
+/** Total spend per YYYY-MM within [start, end] inclusive, trips left out. Months with
+ *  no expenses are absent — callers fill gaps (TrendBars wants a continuous axis). */
 export function getMonthlyTotals(start: string, end: string): { month: string; total: number }[] {
-  const db = getDb();
-  return db.getAllSync<{ month: string; total: number }>(
-    `SELECT substr(spent_at, 1, 7) as month, SUM(amount) as total
-     FROM expenses
-     WHERE substr(spent_at, 1, 7) >= ? AND substr(spent_at, 1, 7) <= ?
-     GROUP BY month`,
-    [start, end]
-  );
+  const totals = new Map<string, number>();
+  for (const e of ordinaryExpenses(getAllExpenses(), getTrips())) {
+    const m = e.spent_at.slice(0, 7);
+    if (m < start || m > end) continue;
+    totals.set(m, (totals.get(m) ?? 0) + e.amount);
+  }
+  return Array.from(totals.entries()).map(([month, total]) => ({ month, total }));
 }
 
-/** Spending grouped by category for a given YYYY-MM, biggest first. */
+/** Spending grouped by category for a given YYYY-MM, biggest first, trips left out. */
 export function getMonthBreakdown(month: string): CategoryBreakdownRow[] {
-  const db = getDb();
-  return db.getAllSync<CategoryBreakdownRow>(
-    `SELECT category_id, SUM(amount) as total, COUNT(*) as count
-     FROM expenses
-     WHERE substr(spent_at, 1, 7) = ?
-     GROUP BY category_id
-     ORDER BY total DESC`,
-    [month]
-  );
+  return breakdown(ordinaryExpenses(getAllExpenses(), getTrips()).filter(e => e.spent_at.slice(0, 7) === month));
 }
 
-/** v1.6.2: spending grouped by category for a whole YYYY year, biggest first. */
+/** v1.6.2: a whole year by category, biggest first. Counts each trip in the year it started. */
 export function getYearBreakdown(year: number): CategoryBreakdownRow[] {
-  const db = getDb();
-  return db.getAllSync<CategoryBreakdownRow>(
-    `SELECT category_id, SUM(amount) as total, COUNT(*) as count
-     FROM expenses
-     WHERE substr(spent_at, 1, 4) = ?
-     GROUP BY category_id
-     ORDER BY total DESC`,
-    [String(year)]
-  );
+  return breakdown(yearExpenses(getAllExpenses(), getTrips(), year));
 }
 
-/** v1.6.2: the single biggest expense within [start, end] (YYYY-MM-DD, inclusive), or null. */
+/** v1.6.2: the single biggest everyday expense (trips left out) within [start, end], or null. */
 export function getTopExpense(start: string, end: string): Expense | null {
-  const db = getDb();
-  return db.getFirstSync<Expense>(
-    `SELECT * FROM expenses
-     WHERE spent_at >= ? AND spent_at <= ?
-     ORDER BY amount DESC, spent_at DESC
-     LIMIT 1`,
-    [start, end]
-  ) ?? null;
+  let top: Expense | null = null;
+  for (const e of ordinaryExpenses(getAllExpenses(), getTrips())) {
+    if (e.spent_at < start || e.spent_at > end) continue;
+    if (!top || e.amount > top.amount || (e.amount === top.amount && e.spent_at > top.spent_at)) top = e;
+  }
+  return top;
 }
 
 // ---- v1.9.4: trips (keep in lockstep with queries.web.ts) ----
 
 export function getTrips(): Trip[] {
   return getDb().getAllSync<Trip>('SELECT * FROM trips ORDER BY start_date DESC');
+}
+
+// What the months left out, and what the year put back (rules in lib/tripMath).
+export function getTripsInMonth(month: string): { trip: Trip; total: number }[] {
+  return tripsInMonth(getAllExpenses(), getTrips(), month);
+}
+export function getTripsInYear(year: number): { trip: Trip; total: number }[] {
+  return tripsInYear(getAllExpenses(), getTrips(), year);
+}
+export function getTripSpentForYear(year: number): number {
+  return tripSpentForYear(getAllExpenses(), getTrips(), year);
 }
 
 /** Only one trip is on at a time: turning one on puts the other back to planned. */

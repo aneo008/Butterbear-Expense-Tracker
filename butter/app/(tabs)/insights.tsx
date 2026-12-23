@@ -15,11 +15,15 @@ import {
   getMonthlyTotals,
   getYearBreakdown,
   getTopExpense,
+  getTripsInMonth,
+  getTripsInYear,
+  getTripSpentForYear,
+  Trip,
   CategoryBreakdownRow,
   Expense,
 } from '../../src/db/queries';
 import TrendBars, { TrendPoint } from '../../src/components/TrendBars';
-import { currentMonth, monthRange, formatMonthShort, formatMonthLong } from '../../src/lib/date';
+import { currentMonth, monthRange, formatMonthShort, formatMonthLong, formatDateRange } from '../../src/lib/date';
 import { dedupeColors } from '../../src/lib/colors';
 import CategoryDonut, { DonutSegment } from '../../src/components/CategoryDonut';
 import { budgetSummary } from '../../src/lib/allocationMath';
@@ -61,12 +65,16 @@ export default function InsightsScreen() {
 
   // v1.6.2: Month <-> Year scope toggle. Year mode reuses the same visual
   // components (budget card, TrendBars, CategoryDonut) fed by yearMath.ts.
-  const [scope, setScope] = useState<'month' | 'year'>('month');
+  const [scope, setScope] = useState<'month' | 'year' | 'trip'>('month');
+  const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
   const [years, setYears] = useState<number[]>([Number(currentMonth().slice(0, 4))]);
   const [selectedYear, setSelectedYear] = useState(Number(currentMonth().slice(0, 4)));
   const [yearSum, setYearSum] = useState<YearSummary | null>(null);
   const [yearBreakdown, setYearBreakdown] = useState<CategoryBreakdownRow[]>([]);
   const [topExpense, setTopExpense] = useState<Expense | null>(null);
+  // v1.9.4: trips are left out of months (shown as a line) and listed in the year.
+  const [monthTrips, setMonthTrips] = useState<{ trip: Trip; total: number }[]>([]);
+  const [yearTrips, setYearTrips] = useState<{ trip: Trip; total: number }[]>([]);
   const [prevYearSum, setPrevYearSum] = useState<YearSummary | null>(null);
   const [prevYearBreakdown, setPrevYearBreakdown] = useState<CategoryBreakdownRow[]>([]);
 
@@ -77,6 +85,7 @@ export default function InsightsScreen() {
     // Newest month first (leftmost); older months scroll off to the right.
     setMonths(monthRange(earliest, currentMonth()).reverse());
     setBreakdown(getMonthBreakdown(selectedMonth));
+    setMonthTrips(getTripsInMonth(selectedMonth));
     // 12-month trend ending now; gaps filled with 0 so the axis is continuous.
     const trendStart = monthsBack(11);
     const totals = new Map(getMonthlyTotals(trendStart, currentMonth()).map(r => [r.month, r.total]));
@@ -107,16 +116,24 @@ export default function InsightsScreen() {
           allocations,
           allocationAmountHistory,
           monthlyTotals: getMonthlyTotals(`${year}-01`, `${year}-12`),
+          tripSpent: getTripSpentForYear(year),
         });
       setYearSum(buildYear(selectedYear));
       setYearBreakdown(getYearBreakdown(selectedYear));
       setTopExpense(getTopExpense(`${selectedYear}-01-01`, `${selectedYear}-12-31`));
+      setYearTrips(getTripsInYear(selectedYear));
       setPrevYearSum(buildYear(selectedYear - 1));
       setPrevYearBreakdown(getYearBreakdown(selectedYear - 1));
     }
   }, [selectedMonth, dataVersion, scope, selectedYear, income, allocations, salaryHistory, incomeEvents, incomeOverrides, allocationAmountHistory]);
 
   useFocusEffect(reload);
+
+  /** A trip line or row was tapped: show that trip. */
+  const openTrip = (id: string) => {
+    setSelectedTripId(id);
+    setScope('trip');
+  };
 
   /** Year-mode trend bar tap: jump straight to that month. */
   const drillToMonth = (month: string) => {
@@ -334,6 +351,21 @@ export default function InsightsScreen() {
           );
         })();
         })()}
+
+        {/* v1.9.4: what this month's figures leave out */}
+        {monthTrips.map(({ trip, total: tripTotal }) => (
+          <TouchableOpacity
+            key={trip.id}
+            style={styles.tripLine}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            onPress={() => openTrip(trip.id)}
+          >
+            <Text style={styles.tripLineText}>
+              ✈️ {trip.name} · SGD {formatCurrency(tripTotal)} · not counted here ›
+            </Text>
+          </TouchableOpacity>
+        ))}
 
         {/* 12-month trend (Phase 5e) — hidden until there's a second month of data */}
         {trend.filter(p => p.total > 0).length >= 2 && (
@@ -559,6 +591,33 @@ export default function InsightsScreen() {
           </View>
         )}
 
+        {/* v1.9.4: trips that started this year (already in the year's totals) */}
+        {yearTrips.length > 0 && (
+          <View style={styles.highlightsCard}>
+            <View style={styles.tripYearRow}>
+              <Text style={styles.highlightsTitle}>✈️ Trips in {selectedYear}</Text>
+              <Text style={styles.highlightsTitle}>
+                SGD {formatCurrency(yearTrips.reduce((s, r) => s + r.total, 0))}
+              </Text>
+            </View>
+            {yearTrips.map(({ trip, total: tripTotal }) => (
+              <TouchableOpacity
+                key={trip.id}
+                style={styles.tripYearRow}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                onPress={() => openTrip(trip.id)}
+              >
+                <View style={styles.tripYearName}>
+                  <Text style={styles.catName}>{trip.name}</Text>
+                  <Text style={styles.catCount}>{formatDateRange(trip.start_date, trip.end_date)}</Text>
+                </View>
+                <Text style={styles.catTotal}>SGD {formatCurrency(tripTotal)} ›</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
         {/* Compared to last year */}
         {hasPrevYearData && (
           <View style={styles.highlightsCard}>
@@ -777,6 +836,21 @@ const styles = StyleSheet.create({
     color: colors.textBrown,
     marginBottom: 2,
   },
+  tripLine: {
+    marginHorizontal: 20,
+    marginBottom: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    backgroundColor: colors.bgCard,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.bearBody,
+  },
+  tripLineText: { fontSize: 13, color: colors.textBrown, fontWeight: '600' },
+  tripYearRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 32 },
+  tripYearName: { flexShrink: 1 },
+
   highlightRow: { fontSize: 13, color: colors.textBrown, lineHeight: 19 },
 });
 
