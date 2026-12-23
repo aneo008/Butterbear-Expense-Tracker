@@ -110,8 +110,8 @@ Shown on opening the app, in the existing launch pop-up queue, at most once a da
 ### Stats: Year
 
 - Year total = non-trip expenses dated in that year + **all** expenses of trips that started in it.
-- This applies to the budget card, category donut and list, top category, biggest expense, and
-  comparison with last year.
+- This applies to the budget card, category donut and list, top category, and comparison with last
+  year. "Biggest expense" shows everyday spending only.
 - "Spending by month" bars, biggest and lightest month, and overspent months leave trips out, as
   in Month view. A line under the bars reads `Trips: SGD 3,480.00, included in the year total`,
   so the two figures reconcile.
@@ -187,3 +187,7 @@ Component boundaries, exact styling within the existing theme, the currency list
   not nag. Finishing a trip with no end date, or a later one, sets the end date to today. An SGD
   expense moved into a foreign-currency trip stays in SGD. Taking an untouched foreign entry out of
   its trip shows its saved SGD amount, the one exception to "digits never change".
+- **User decisions, later on 2026-12-23:** ask before switching from one trip to another; when a trip
+  starts while another is on, offer to switch; the SGD line updates as you type and follows the
+  running total; the CSV gets three trip columns; "Biggest expense" leaves trips out, and the Year
+  view gets a section showing that year's trips (contents to be confirmed with the user).
