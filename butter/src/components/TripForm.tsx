@@ -58,7 +58,8 @@ export default function TripForm({ editing, focusRate = false, onDone }: Props) 
   const nameOk = name.trim() !== '';
   const datesOk = end === null || end >= start;
   const currencyOk = /^[A-Z]{3}$/.test(currency);
-  const rateOk = !isForeign || rateBlank || rate !== null;
+  // Once amounts are saved in the currency they need a rate, so it can't be blanked.
+  const rateOk = !isForeign || (rateBlank && !currencyLocked) || rate !== null;
   const canSave = focusRate ? rate !== null : nameOk && datesOk && currencyOk && rateOk;
 
   const flipDirection = () => {

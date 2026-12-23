@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  useWindowDimensions,
 } from 'react-native';
 import * as Haptics from '../lib/haptics';
 import { Alert } from '../lib/dialog';
@@ -17,18 +18,22 @@ import { useExpenseStore } from '../store/useExpenseStore';
 import { CATEGORY_ICON_CHOICES, CATEGORY_COLOR_CHOICES } from '../constants/categories';
 import { todayISO } from '../lib/date';
 import DateField from './DateField';
+import TripChip from './TripChip';
+import TripForm from './TripForm';
+import { HOME_CURRENCY, resolveEntry, startingCurrency, toSgd, tripOf } from '../lib/tripMath';
 import { Op, round2, applyOp, fmt } from '../lib/calc';
 
 // One keypad button. Variants tint operators / the = key; `active` highlights the
 // pending operator. Haptics live in the press handlers, so this stays presentational.
 function CalcKey({
-  label, onPress, variant = 'digit', wide = false, active = false,
+  label, onPress, variant = 'digit', wide = false, active = false, short = false,
 }: {
   label: string;
   onPress: () => void;
   variant?: 'digit' | 'op' | 'eq' | 'clear';
   wide?: boolean;
   active?: boolean;
+  short?: boolean; // small screens
 }) {
   return (
     <Pressable
@@ -36,6 +41,7 @@ function CalcKey({
       style={({ pressed }) => [
         styles.key,
         wide && styles.keyWide,
+        short && styles.keyShort,
         variant === 'eq' && styles.keyEq,
         active && styles.keyOpActive,
         pressed && styles.keyPressed,
@@ -63,6 +69,7 @@ export default function AddExpenseSheet() {
     editingExpense,
     closeAddSheet,
     categories,
+    trips,
     addExpense,
     editExpense,
     removeExpense,
@@ -81,6 +88,14 @@ export default function AddExpenseSheet() {
   const [note, setNote] = useState('');
   const [date, setDate] = useState(todayISO());
 
+  // v1.9.4: the trip this goes to, and the currency the digits are in (SGD or the trip's).
+  const [tripId, setTripId] = useState<string | null>(null);
+  const [entryCurrency, setEntryCurrency] = useState(HOME_CURRENCY);
+  const [tripForm, setTripForm] = useState<'new' | 'rate' | null>(null);
+  const trip = trips.find(t => t.id === tripId) ?? null;
+  const isForeign = trip !== null && entryCurrency !== HOME_CURRENCY;
+  const short = useWindowDimensions().height < 700;
+
   // Category creator state
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [newCatName, setNewCatName] = useState('');
@@ -91,15 +106,23 @@ export default function AddExpenseSheet() {
   useEffect(() => {
     if (!isAddSheetOpen) return;
     setCreatingCategory(false);
+    setTripForm(null);
     setAcc(null);
     setOp(null);
     setOverwrite(false);
     if (editingExpense) {
-      setDisplay(String(editingExpense.amount));
+      const own = tripOf(editingExpense, trips);
+      const foreign = own && editingExpense.original_currency && editingExpense.original_amount;
+      setTripId(own?.id ?? null);
+      setEntryCurrency(foreign ? editingExpense.original_currency! : HOME_CURRENCY);
+      setDisplay(String(foreign ? editingExpense.original_amount : editingExpense.amount));
       setSelectedCategory(editingExpense.category_id);
       setNote(editingExpense.note ?? '');
       setDate(editingExpense.spent_at);
     } else {
+      const on = trips.find(t => t.status === 'on') ?? null;
+      setTripId(on?.id ?? null);
+      setEntryCurrency(on ? startingCurrency(on, todayISO()) : HOME_CURRENCY);
       setDisplay('0');
       setSelectedCategory(null);
       setNote('');
@@ -179,30 +202,58 @@ export default function AddExpenseSheet() {
     return cur;
   }, [display, op, acc, overwrite]);
 
-  const handleSave = useCallback(() => {
-    const numAmount = currentValue();
-    if (!numAmount || numAmount <= 0) return;
-    const catId = selectedCategory ?? (categories[0]?.id ?? 'other');
-
-    if (editingExpense) {
-      editExpense(editingExpense.id, {
-        amount: numAmount,
-        category_id: catId,
-        note: note.trim() || null,
-        spent_at: date,
-      });
-    } else {
-      addExpense({
-        amount: numAmount,
-        category_id: catId,
-        note: note.trim() || null,
-        spent_at: date,
-      });
+  const pickTrip = (id: string | null) => {
+    // From the store, not this render: the trip may have been created a moment ago.
+    const next = useExpenseStore.getState().trips.find(t => t.id === id) ?? null;
+    setTripId(next?.id ?? null);
+    if (!editingExpense) {
+      setEntryCurrency(next ? startingCurrency(next, todayISO()) : HOME_CURRENCY);
+      return;
     }
+    // Editing: a foreign amount only stays foreign on a trip that can convert it.
+    if (!isForeign || (next?.currency === entryCurrency && next.rate !== null)) return;
+    if (op === null && currentValue() === editingExpense.original_amount) {
+      setDisplay(String(editingExpense.amount));
+      setOverwrite(false);
+    }
+    setEntryCurrency(HOME_CURRENCY);
+  };
+
+  const switchCurrency = () => {
+    if (!trip) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (isForeign) setEntryCurrency(HOME_CURRENCY);
+    else if (trip.rate === null) setTripForm('rate');
+    else setEntryCurrency(trip.currency);
+  };
+
+  const handleTripFormDone = (id: string | null) => {
+    const wasRate = tripForm === 'rate';
+    setTripForm(null);
+    if (id === null) return;
+    if (wasRate && trip) setEntryCurrency(trip.currency);
+    else pickTrip(id);
+  };
+
+  const value = currentValue();
+  const money = resolveEntry(value, entryCurrency, trip, editingExpense);
+  const canSave = value > 0 && money.amount >= 0.01 && !(isForeign && trip.rate === null);
+
+  const handleSave = () => {
+    if (!canSave) return;
+    const fields = {
+      ...money,
+      trip_id: trip?.id ?? null,
+      category_id: selectedCategory ?? (categories[0]?.id ?? 'other'),
+      note: note.trim() || null,
+      spent_at: date,
+    };
+    if (editingExpense) editExpense(editingExpense.id, fields);
+    else addExpense(fields);
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     handleClose();
-  }, [currentValue, selectedCategory, categories, note, date, editingExpense, addExpense, editExpense, handleClose]);
+  };
 
   const handleDelete = useCallback(() => {
     if (!editingExpense) return;
@@ -231,8 +282,6 @@ export default function AddExpenseSheet() {
     setNewCatIcon(CATEGORY_ICON_CHOICES[0]);
     setNewCatColor(CATEGORY_COLOR_CHOICES[0]);
   }, [newCatName, newCatIcon, newCatColor, createCategory]);
-
-  const canSave = currentValue() > 0;
 
   // ----- Category creator view -----
   const renderCreator = () => (
@@ -330,16 +379,43 @@ export default function AddExpenseSheet() {
         </TouchableOpacity>
       </View>
 
+      {/* Scrolls on short screens so the keypad and Delete always stay in view. */}
+      <ScrollView style={styles.upper} keyboardShouldPersistTaps="handled">
       {/* Amount display + running calculation */}
       <View style={styles.amountWrap}>
         <Text selectable={false} style={styles.expr}>
           {op !== null && acc !== null ? `${fmt(acc)} ${op}` : ' '}
         </Text>
         <View style={styles.amountRow}>
-          <Text style={styles.currency}>SGD</Text>
+          {trip && trip.currency !== HOME_CURRENCY ? (
+            <Pressable
+              onPress={switchCurrency}
+              hitSlop={8}
+              style={styles.currencyBtn}
+              accessibilityRole="button"
+              accessibilityLabel={`Amount is in ${entryCurrency}. Switch to ${isForeign ? HOME_CURRENCY : trip.currency}`}
+            >
+              <Text style={styles.currencyBtnText}>{entryCurrency} ⇄</Text>
+            </Pressable>
+          ) : (
+            <Text style={styles.currency}>SGD</Text>
+          )}
           <Text selectable={false} style={styles.amount}>{display}</Text>
         </View>
+        {isForeign && trip.rate !== null && (
+          <Text selectable={false} style={styles.converted}>
+            ≈ SGD {toSgd(value, trip.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </Text>
+        )}
       </View>
+
+      <TripChip
+        trips={trips}
+        selectedId={trip?.id ?? null}
+        onSelect={pickTrip}
+        onCreate={() => setTripForm('new')}
+        includeFinished={isEditing}
+      />
 
       {/* Category picker */}
       <ScrollView
@@ -393,30 +469,32 @@ export default function AddExpenseSheet() {
         returnKeyType="done"
       />
 
+      </ScrollView>
+
       {/* Calculator keypad (4 cols; operators run left-to-right) */}
       <View style={styles.numpad}>
-        <CalcKey label="7" onPress={() => inputDigit('7')} />
-        <CalcKey label="8" onPress={() => inputDigit('8')} />
-        <CalcKey label="9" onPress={() => inputDigit('9')} />
-        <CalcKey label="÷" variant="op" active={op === '÷'} onPress={() => chooseOp('÷')} />
+        <CalcKey short={short} label="7" onPress={() => inputDigit('7')} />
+        <CalcKey short={short} label="8" onPress={() => inputDigit('8')} />
+        <CalcKey short={short} label="9" onPress={() => inputDigit('9')} />
+        <CalcKey short={short} label="÷" variant="op" active={op === '÷'} onPress={() => chooseOp('÷')} />
 
-        <CalcKey label="4" onPress={() => inputDigit('4')} />
-        <CalcKey label="5" onPress={() => inputDigit('5')} />
-        <CalcKey label="6" onPress={() => inputDigit('6')} />
-        <CalcKey label="×" variant="op" active={op === '×'} onPress={() => chooseOp('×')} />
+        <CalcKey short={short} label="4" onPress={() => inputDigit('4')} />
+        <CalcKey short={short} label="5" onPress={() => inputDigit('5')} />
+        <CalcKey short={short} label="6" onPress={() => inputDigit('6')} />
+        <CalcKey short={short} label="×" variant="op" active={op === '×'} onPress={() => chooseOp('×')} />
 
-        <CalcKey label="1" onPress={() => inputDigit('1')} />
-        <CalcKey label="2" onPress={() => inputDigit('2')} />
-        <CalcKey label="3" onPress={() => inputDigit('3')} />
-        <CalcKey label="−" variant="op" active={op === '−'} onPress={() => chooseOp('−')} />
+        <CalcKey short={short} label="1" onPress={() => inputDigit('1')} />
+        <CalcKey short={short} label="2" onPress={() => inputDigit('2')} />
+        <CalcKey short={short} label="3" onPress={() => inputDigit('3')} />
+        <CalcKey short={short} label="−" variant="op" active={op === '−'} onPress={() => chooseOp('−')} />
 
-        <CalcKey label="." onPress={inputDot} />
-        <CalcKey label="0" onPress={() => inputDigit('0')} />
-        <CalcKey label="⌫" onPress={backspace} />
-        <CalcKey label="+" variant="op" active={op === '+'} onPress={() => chooseOp('+')} />
+        <CalcKey short={short} label="." onPress={inputDot} />
+        <CalcKey short={short} label="0" onPress={() => inputDigit('0')} />
+        <CalcKey short={short} label="⌫" onPress={backspace} />
+        <CalcKey short={short} label="+" variant="op" active={op === '+'} onPress={() => chooseOp('+')} />
 
-        <CalcKey label="C" variant="clear" onPress={clearAll} />
-        <CalcKey label="=" variant="eq" wide onPress={equals} />
+        <CalcKey short={short} label="C" variant="clear" onPress={clearAll} />
+        <CalcKey short={short} label="=" variant="eq" wide onPress={equals} />
       </View>
 
       {/* Delete (edit mode only) */}
@@ -435,7 +513,13 @@ export default function AddExpenseSheet() {
       presentationStyle="pageSheet"
       onRequestClose={handleClose}
     >
-      {creatingCategory ? renderCreator() : renderSheet()}
+      {tripForm ? (
+        <TripForm
+          editing={tripForm === 'rate' ? trip : null}
+          focusRate={tripForm === 'rate'}
+          onDone={handleTripFormDone}
+        />
+      ) : creatingCategory ? renderCreator() : renderSheet()}
     </Modal>
   );
 }
@@ -481,6 +565,14 @@ const styles = StyleSheet.create({
   currency: { fontSize: 20, color: '#9C8772', marginBottom: 6, userSelect: 'none' },
   amount: { fontSize: 52, fontWeight: '700', color: '#5A4632', letterSpacing: -1, userSelect: 'none' },
 
+  currencyBtn: {
+    paddingHorizontal: 12, paddingVertical: 5, marginBottom: 8, borderRadius: 16,
+    backgroundColor: '#fff', borderWidth: 1, borderColor: '#E3C49A',
+  },
+  currencyBtnText: { fontSize: 16, color: '#5A4632', fontWeight: '600', userSelect: 'none' },
+  converted: { fontSize: 15, color: '#9C8772', fontWeight: '600', userSelect: 'none' },
+
+  upper: { flex: 1 },
   categoryScroll: { flexGrow: 0 },
   categoryContent: {
     paddingHorizontal: 16,
@@ -546,7 +638,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     paddingHorizontal: 8,
     paddingBottom: 8,
-    marginTop: 'auto',
   },
   key: {
     width: '25%',
@@ -555,6 +646,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 12,
   },
+  keyShort: { height: 46 },
   keyWide: { width: '75%' },
   keyPressed: { backgroundColor: '#E3C49A44' },
   keyText: { fontSize: 24, fontWeight: '500', color: '#5A4632', userSelect: 'none' },
