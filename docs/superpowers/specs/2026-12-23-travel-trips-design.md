@@ -139,7 +139,8 @@ Shown on opening the app, in the existing launch pop-up queue, at most once a da
 - Editing an old entry's note, date or category never re-converts it. Changing its amount uses the
   trip's current rate.
 - Changing the currency itself is blocked once the trip has foreign-currency entries †.
-- Moving a foreign-currency entry out of its trip keeps its SGD value.
+- Moving a foreign-currency entry out of its trip, or to another trip, keeps its SGD value.
+- A trip that has started but is not on can be finished directly, without turning it on first.
 
 ## Data
 

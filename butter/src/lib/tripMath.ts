@@ -51,13 +51,13 @@ export function startingCurrency(trip: Trip, today: string): string {
 export type EntryMoney = { amount: number; original_amount: number | null; original_currency: string | null };
 
 /** What to store for a typed amount. Editing without touching the amount keeps the
- *  saved SGD value, so a later rate change never rewrites an entry by accident. */
+ *  saved SGD value, so neither a rate change nor a move to another trip rewrites an entry by accident. */
 export function resolveEntry(typed: number, entryCurrency: string, trip: Trip | null, editing: Expense | null): EntryMoney {
   if (entryCurrency === HOME_CURRENCY || !trip || trip.rate === null) {
     return { amount: typed, original_amount: null, original_currency: null };
   }
   const untouched =
-    editing !== null && editing.trip_id === trip.id &&
+    editing !== null &&
     editing.original_currency === entryCurrency && editing.original_amount === typed;
   return {
     amount: untouched ? editing.amount : toSgd(typed, trip.rate),

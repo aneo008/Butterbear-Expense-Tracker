@@ -126,6 +126,11 @@ export default function TripStats({ selectedTripId, onSelect }: Props) {
                 <Text style={styles.primaryText}>{trip.status === 'finished' ? 'Reopen' : 'Turn on'}</Text>
               </TouchableOpacity>
             )}
+            {trip.status === 'planned' && trip.start_date <= today && (
+              <TouchableOpacity style={styles.secondaryBtn} onPress={() => { onSelect(trip.id); setTripStatus(trip.id, 'finished'); }} accessibilityRole="button">
+                <Text style={styles.primaryText}>Finish</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity style={styles.secondaryBtn} onPress={() => setRequest({ editing: trip })} accessibilityRole="button">
               <Text style={styles.primaryText}>Edit</Text>
             </TouchableOpacity>
@@ -208,7 +213,7 @@ const styles = StyleSheet.create({
   stateText: { fontSize: 12, fontWeight: '700', color: colors.textBrown },
   sub: { fontSize: 13, color: colors.textSoft, marginTop: 2 },
   total: { fontFamily: fonts.display, fontSize: 32, color: colors.textBrown, marginTop: 8 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 16 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
   primaryBtn: { backgroundColor: colors.butter, borderRadius: radius.lg, paddingHorizontal: 22, paddingVertical: 10 },
   secondaryBtn: {
     borderRadius: radius.lg, paddingHorizontal: 22, paddingVertical: 10,

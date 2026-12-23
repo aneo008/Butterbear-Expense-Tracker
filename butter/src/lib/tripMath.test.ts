@@ -65,8 +65,10 @@ describe('resolveEntry', () => {
     expect(resolveEntry(1200, 'JPY', japan, saved).amount).toBe(10.91);
     expect(resolveEntry(1300, 'JPY', japan, saved).amount).toBe(11.3);
   });
-  it('re-converts when the entry moves to another trip', () => {
-    expect(resolveEntry(1200, 'JPY', { ...japan, id: 'osaka', rate: 100 }, saved).amount).toBe(12);
+  it('keeps its saved SGD when moved to another trip in the same currency', () => {
+    const osaka = { ...japan, id: 'osaka', rate: 100 };
+    expect(resolveEntry(1200, 'JPY', osaka, saved).amount).toBe(saved.amount);
+    expect(resolveEntry(1300, 'JPY', osaka, saved).amount).toBe(13);
   });
 });
 
